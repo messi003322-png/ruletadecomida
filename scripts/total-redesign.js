@@ -64,6 +64,46 @@ input,select,textarea{max-width:100%;border-color:var(--rf-line)!important;borde
  .seo-hub{padding:30px 14px!important}.seo-hub-grid{grid-template-columns:1fr!important;gap:12px!important}
  .rf-final-footer{border-radius:24px 24px 0 0!important}
 }
+/* Mobile: conservar una composición de escritorio, compacta y legible */
+@media(max-width:767px){
+ html{font-size:14px!important;scroll-padding-top:72px}
+ body{font-size:14px!important;line-height:1.5!important}
+ header .mx-auto{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;min-width:0!important}
+ header nav{flex:1 1 auto!important;min-width:0!important;justify-content:flex-end!important}
+ header nav a{font-size:.76rem!important;padding:6px 9px!important}
+ #view-home{width:100%!important;max-width:760px!important;margin:0 auto!important;padding:12px 12px 38px!important}
+ #view-home>section:first-child{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:22px 18px!important}
+ #view-home>section:first-child p{max-width:58ch!important;font-size:.95rem!important}
+ #view-home h1{font-size:clamp(2rem,8vw,2.8rem)!important;max-width:15ch!important;line-height:1.05!important}
+ #ruleta{width:100%!important;max-width:720px!important;margin:0 auto 22px!important;padding:16px!important}
+ #ruleta>div{min-width:0!important}
+ #ruleta .flex,.rf-roulette-controls{gap:8px!important;flex-wrap:wrap!important}
+ #ruleta button{min-height:42px!important;padding:9px 12px!important;font-size:.88rem!important}
+ #ruleta #wheel{width:min(68vw,290px)!important;height:auto!important;aspect-ratio:1!important}
+ #spinBtn{width:auto!important;min-width:190px!important;max-width:100%!important;min-height:48px!important;padding:11px 20px!important}
+ #result{max-width:100%!important;margin-top:14px!important;padding:16px!important}
+ #home-explore{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:18px auto!important;padding:8px 0 18px!important}
+ #home-explore>a{min-width:0!important;padding:13px!important;border-radius:15px!important;font-size:.88rem!important;line-height:1.35!important}
+ #rfSeparatedGuidePicker{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;max-width:760px!important;margin:22px auto 34px!important}
+ #rfSeparatedGuidePicker>.rf-guide-step:first-child{grid-column:1/-1!important}
+ #rfSeparatedGuidePicker>.rf-guide-step{min-width:0!important;margin:0!important;padding:13px!important;border-radius:16px!important}
+ .rf-guide-step-title{font-size:.98rem!important}
+ .rf-guide-step button,.rf-guide-option{min-height:36px!important;padding:7px 10px!important;font-size:.78rem!important;line-height:1.25!important}
+ .rf-guide-step .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ .rf-guide-city-search{min-height:42px!important;font-size:.9rem!important}
+ .seo-hub{width:100%!important;max-width:760px!important;margin:0 auto!important;padding:26px 12px!important}
+ .seo-hub-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .seo-card{min-width:0!important;padding:13px!important;border-radius:15px!important;font-size:.86rem!important;line-height:1.4!important}
+ .rf-guide-step,.seo-card,#home-explore>a{overflow-wrap:anywhere!important}
+ section{scroll-margin-top:76px!important}
+}
+@media(max-width:390px){
+ header nav a{padding:6px 7px!important;font-size:.7rem!important}
+ #view-home{padding-left:9px!important;padding-right:9px!important}
+ #home-explore,#rfSeparatedGuidePicker,.seo-hub-grid{column-gap:7px!important;row-gap:8px!important}
+ #rfSeparatedGuidePicker>.rf-guide-step{padding:10px!important}
+ #ruleta #wheel{width:min(64vw,250px)!important}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>`;
 const SCRIPT=`<script id="rf-roulette-result-reliable">
