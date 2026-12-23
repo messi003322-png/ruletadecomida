@@ -87,10 +87,10 @@ function run() {
     const preserveNoindex = currentRobots.split(/[,\s]+/).includes('noindex');
     const isLegacy = rel.startsWith('comer/') || rel.startsWith('guia/');
     const citySlug = parts.length > 1 ? parts[0] : '';
-    const isCity = !!citySlug && isCitySlug(citySlug);
+    const isCityRoot = parts.length === 2 && !!citySlug && isCitySlug(citySlug);
     let value = 'index,follow';
     if (isLegacy || preserveNoindex) { value='noindex,follow'; legacy++; }
-    else if (isCity && !cityHasVisiblePlaces(citySlug,html,places)) { value='noindex,follow'; cityNoindex++; }
+    else if (isCityRoot && !cityHasVisiblePlaces(citySlug,html,places)) { value='noindex,follow'; cityNoindex++; }
     else if (!qualityMinimum(html)) { value='noindex,follow'; thin++; }
     else indexable++;
     let next = setRobots(html,value);
