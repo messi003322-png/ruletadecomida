@@ -63,44 +63,39 @@ function run() {
 
   walk(DIST);
 
-  // También comprobar data-guide-food del selector (home)
+  // También comprobar las rutas declaradas por el selector de la portada.
+  // El selector agrupa cada comida y guarda sus momentos en data-guide-food-moments.
   const index = path.join(DIST, 'index.html');
   if (fs.existsSync(index)) {
     const html = fs.readFileSync(index, 'utf8');
     const foods = [...html.matchAll(/data-guide-food="([^"]+)"/g)].map((x) => x[1]);
-    const moments = [...html.matchAll(/data-guide-food-moment="([^"]+)"/g)].map((x) => x[1]);
+    const foodMoments = [...html.matchAll(/data-guide-food-moments="([^"]+)"/g)]
+      .map((x) => x[1].split(',').map((m) => m.trim()).filter(Boolean));
     const cities = [...html.matchAll(/data-guide-city="([^"]+)"/g)].map((x) => x[1]);
 
-    // Para cada par food+moment del selector, debe existir en al menos 1 ciudad
-    for (let i = 0; i < foods.length; i++) {
-      const food = foods[i];
-      const moment = moments[i];
-      if (!moment) continue;
-      let ok = false;
-      for (const city of cities) {
-        const p = path.join(DIST, city, moment, food, 'index.html');
-        if (fs.existsSync(p)) {
-          ok = true;
-          break;
-        }
-      }
-      if (!ok) broken.push(`selector: /{ciudad}/${moment}/${food}/ no existe en ninguna ciudad`);
-    }
-
-    // Muestreo: cada ciudad del selector × cada moment × primer food de ese moment
     const foodsByMoment = {};
     for (let i = 0; i < foods.length; i++) {
-      const m = moments[i];
-      if (!foodsByMoment[m]) foodsByMoment[m] = [];
-      foodsByMoment[m].push(foods[i]);
+      for (const moment of (foodMoments[i] || [])) {
+        if (!['desayuno', 'almuerzo', 'merienda', 'cena'].includes(moment)) {
+          broken.push(`selector: momento no válido "${moment}" para ${foods[i]}`);
+          continue;
+        }
+        if (!foodsByMoment[moment]) foodsByMoment[moment] = [];
+        foodsByMoment[moment].push(foods[i]);
+      }
     }
-    for (const city of cities) {
-      for (const [moment, list] of Object.entries(foodsByMoment)) {
-        for (const food of list) {
+
+    // Cada combinación comida + momento del selector debe existir en todas las ciudades.
+    for (const [moment, list] of Object.entries(foodsByMoment)) {
+      for (const food of list) {
+        let existsSomewhere = false;
+        for (const city of cities) {
           const p = path.join(DIST, city, moment, food, 'index.html');
-          if (!fs.existsSync(p)) {
-            broken.push(`falta: /${city}/${moment}/${food}/`);
-          }
+          if (fs.existsSync(p)) existsSomewhere = true;
+          else broken.push(`falta: /${city}/${moment}/${food}/`);
+        }
+        if (!existsSomewhere) {
+          broken.push(`selector: /${moment}/${food}/ no existe en ninguna ciudad`);
         }
       }
     }
