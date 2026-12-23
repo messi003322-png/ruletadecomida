@@ -30,8 +30,8 @@ function clean(html) {
   let out = html;
   for (const id of IDS) {
     out = out.replace(
-      new RegExp(`\\\\s*<script\\\\b[^>]*\\\\bid=["']${id}["'][^>]*>[\\\\s\\\\S]*?<\\\\/script>\\\\s*`, 'gi'),
-      '\\n'
+      new RegExp(`\\s*<script\\b[^>]*\\bid=["']${id}["'][^>]*>[\\s\\S]*?<\\/script>\\s*`, 'gi'),
+      String.fromCharCode(10)
     );
   }
   out = out
