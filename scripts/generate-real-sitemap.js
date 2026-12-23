@@ -1,159 +1,130 @@
-/**
- * Sitemap SOLO con URLs indexables de calidad.
- * Excluye /comer/ (thin), /guia/ antigua, assets y basura.
- */
+'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const DIST = path.join(process.cwd(), 'dist');
 const SITE = 'https://www.ruletadecomida.es';
 const MAX_URLS_PER_SITEMAP = 45000;
+const MIN_VISIBLE_TEXT = 450;
 
-const MOMENTS = new Set([
-  'desayuno', 'almuerzo', 'merienda', 'cena', 'brunch', 'media-manana', 'noche'
-]);
-
-function walk(dir, out) {
+function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const file = path.join(dir, entry.name);
+    const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
-      walk(file, out);
-    } else if (entry.name.toLowerCase() === 'index.html') {
-      out.push(file);
-    }
+      walk(full, out);
+    } else if (entry.name.toLowerCase() === 'index.html') out.push(full);
   }
+  return out;
 }
-
+function readAttributes(tag) {
+  const attrs = {};
+  const re = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+  let match;
+  while ((match = re.exec(tag))) attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? '';
+  return attrs;
+}
+function findMeta(html, name) {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    const a = readAttributes(tag);
+    if ((a.name || '').toLowerCase() === name.toLowerCase()) return a;
+  }
+  return null;
+}
+function findCanonical(html) {
+  for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
+    const a = readAttributes(tag);
+    if ((a.rel || '').toLowerCase().split(/\s+/).includes('canonical')) return a.href || '';
+  }
+  return '';
+}
+function extractTagText(html, tag) {
+  const re = new RegExp('<' + tag + '\\b[^>]*>([\\s\\S]*?)<\\/' + tag + '>', 'i');
+  const match = html.match(re);
+  return match ? match[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+}
+function visibleText(html) {
+  const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+  return (body ? body[1] : html)
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style|noscript|template|svg|nav|footer)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, ' ').trim();
+}
 function toUrl(file) {
   const rel = path.relative(DIST, file).replace(/\\/g, '/');
-  const route = rel === 'index.html' ? '/' : `/${rel.slice(0, -'index.html'.length)}`;
+  const route = rel === 'index.html' ? '/' : '/' + rel.slice(0, -'index.html'.length).split('/').map(encodeURIComponent).join('/');
   return SITE + route;
 }
-
-function shouldInclude(file) {
+function isIndexable(file, fingerprints) {
   const rel = path.relative(DIST, file).replace(/\\/g, '/');
-  // Excluir capas thin / basura
-  if (rel.startsWith('comer/')) return false;
-  if (rel.startsWith('guia/')) return false;
-  if (rel.includes('/assets/')) return false;
-  // Incluir solo HTML indexable con señales mínimas de calidad técnica.
-  try {
-    const html = fs.readFileSync(file, 'utf8');
-    if (/<meta\\s+[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)) return false;
-    if (/<meta\\s+[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots["']/i.test(html)) return false;
+  if (rel.startsWith('comer/') || rel.startsWith('guia/')) return false;
+  const html = fs.readFileSync(file, 'utf8');
+  const robots = (findMeta(html, 'robots')?.content || '').toLowerCase();
+  if (robots.split(/[,\s]+/).includes('noindex')) return false;
 
-    const title = html.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || '';
-    const h1 = html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i)?.[1]?.replace(/<[^>]+>/g, '').trim() || '';
-    const description = html.match(/<meta\\s+[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i)?.[1] || '';
-    const canonical = html.match(/<link\\s+[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)?.[1] || '';
-    const visibleText = html
-      .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')
-      .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&(?:nbsp|amp|lt|gt|quot|#39);/gi, ' ')
-      .replace(/\\s+/g, ' ')
-      .trim();
+  const title = extractTagText(html, 'title');
+  const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)]
+    .map(m => m[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const description = findMeta(html, 'description')?.content || '';
+  const canonical = findCanonical(html);
+  const text = visibleText(html);
 
-    // Evitar que una URL no canónica o una página casi vacía se cuele en el sitemap.
-    if (!title || !h1 || description.trim().length < 60 || visibleText.length < 300 || !canonical) return false;
-    const expected = new URL(toUrl(file));
-    const actual = new URL(canonical, SITE);
-    if (actual.origin !== expected.origin) return false;
-    const expectedPath = expected.pathname.endsWith('/') ? expected.pathname : expected.pathname + '/';
-    const actualPath = actual.pathname.endsWith('/') ? actual.pathname : actual.pathname + '/';
-    if (actualPath !== expectedPath || actual.search || actual.hash) return false;
-  } catch (_) {
-    return false;
-  }
+  if (title.length < 12 || title.length > 70) return false;
+  if (h1.length !== 1 || h1[0].length < 8) return false;
+  if (description.trim().length < 60 || description.trim().length > 180) return false;
+  if (text.length < MIN_VISIBLE_TEXT || !canonical) return false;
+
+  let expected, actual;
+  try { expected = new URL(toUrl(file)); actual = new URL(canonical, SITE); }
+  catch (_) { return false; }
+  const normalizedPath = value => value.endsWith('/') ? value : value + '/';
+  if (actual.origin !== SITE || normalizedPath(actual.pathname) !== normalizedPath(expected.pathname) || actual.search || actual.hash) return false;
+
+  const fingerprint = crypto.createHash('sha256').update(text.toLowerCase()).digest('hex');
+  if (fingerprints.has(fingerprint)) return false;
+  fingerprints.add(fingerprint);
   return true;
 }
-
-function priorityFor(url) {
-  const pathPart = url.replace(SITE, '') || '/';
-  if (pathPart === '/') return '1.0';
-  const parts = pathPart.split('/').filter(Boolean);
-  if (parts.length === 1) return '0.8';
-  if (parts.length === 2 && MOMENTS.has(parts[1])) return '0.7';
-  if (parts.length === 3 && MOMENTS.has(parts[1])) return '0.65';
-  return '0.5';
-}
-
 function xmlEscape(value) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
-
-function writeSitemap(file, urls) {
-  const today = new Date().toISOString().slice(0, 10);
-  const body = urls
-    .map((url) => {
-      const pri = priorityFor(url);
-      return `  <url>\n    <loc>${xmlEscape(url)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
-    })
-    .join('\n');
-  fs.writeFileSync(
-    file,
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`,
-    'utf8'
-  );
+function writeChild(file, rows) {
+  const body = rows.map(row => {
+    const lastmod = fs.statSync(row.file).mtime.toISOString().slice(0, 10);
+    return '  <url><loc>' + xmlEscape(row.url) + '</loc><lastmod>' + lastmod + '</lastmod></url>';
+  }).join('\n');
+  fs.writeFileSync(file, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + '\n</urlset>\n', 'utf8');
 }
-
 function run() {
   if (!fs.existsSync(DIST)) throw new Error('dist no existe');
-
-  const htmlFiles = [];
-  walk(DIST, htmlFiles);
-  const urls = [...new Set(htmlFiles.filter(shouldInclude).map(toUrl))].sort();
-
-  const chunks = [];
-  for (let i = 0; i < urls.length; i += MAX_URLS_PER_SITEMAP) {
-    chunks.push(urls.slice(i, i + MAX_URLS_PER_SITEMAP));
-  }
+  const fingerprints = new Set();
+  const candidates = walk(DIST);
+  const rows = candidates.filter(file => isIndexable(file, fingerprints))
+    .map(file => ({ file, url: toUrl(file) }))
+    .sort((a, b) => a.url.localeCompare(b.url));
+  if (!rows.length) throw new Error('[real-sitemap] No hay páginas que superen el control de indexabilidad; se cancela el build para evitar un sitemap vacío.');
 
   for (const name of fs.readdirSync(DIST)) {
-    if (/^sitemap/i.test(name) && name.endsWith('.xml')) {
-      fs.rmSync(path.join(DIST, name), { force: true });
-    }
+    if (/^sitemap(?:-\d+)?\.xml$/i.test(name)) fs.rmSync(path.join(DIST, name), { force: true });
   }
-
-  const childNames = [];
-  chunks.forEach((chunk, index) => {
-    const name = `sitemap-${index + 1}.xml`;
-    writeSitemap(path.join(DIST, name), chunk);
-    childNames.push(name);
-  });
-
-  if (childNames.length === 1) {
-    // Un solo sitemap: también como sitemap.xml directo (más simple para GSC)
-    fs.copyFileSync(path.join(DIST, childNames[0]), path.join(DIST, 'sitemap.xml'));
-  } else {
-    const indexEntries = childNames
-      .map((name) => `  <sitemap><loc>${SITE}/${name}</loc></sitemap>`)
-      .join('\n');
-    fs.writeFileSync(
-      path.join(DIST, 'sitemap.xml'),
-      `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexEntries}\n</sitemapindex>\n`,
-      'utf8'
-    );
+  const children = [];
+  for (let i = 0; i < rows.length; i += MAX_URLS_PER_SITEMAP) {
+    const name = 'sitemap-' + (children.length + 1) + '.xml';
+    writeChild(path.join(DIST, name), rows.slice(i, i + MAX_URLS_PER_SITEMAP));
+    children.push(name);
   }
-
-  // robots.txt
-  fs.writeFileSync(
-    path.join(DIST, 'robots.txt'),
-    `User-agent: *\nAllow: /\n\n# Capas thin: noindex en HTML; no hace falta Disallow agresivo\n\nSitemap: ${SITE}/sitemap.xml\n`,
-    'utf8'
-  );
-
-  console.log(
-    `[real-sitemap] ${urls.length} URLs INDEXABLES (sin /comer ni /guia) en ${childNames.length} sitemap(s).`
-  );
-  return urls.length;
+  const indexRows = children.map(name => '  <sitemap><loc>' + SITE + '/' + name + '</loc></sitemap>').join('\n');
+  fs.writeFileSync(path.join(DIST, 'sitemap.xml'),
+    '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + indexRows + '\n</sitemapindex>\n', 'utf8');
+  fs.writeFileSync(path.join(DIST, 'robots.txt'),
+    'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n', 'utf8');
+  console.log('[real-sitemap] ' + rows.length + ' URLs indexables; ' + children.length + ' sitemaps; ' + (candidates.length - rows.length) + ' HTML excluidos por calidad, canonical, noindex o duplicado.');
+  return { urls: rows.length, children: children.length, excluded: candidates.length - rows.length };
 }
-
 if (require.main === module) run();
 module.exports = { run };

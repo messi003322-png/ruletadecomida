@@ -1,0 +1,14 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const file = path.join(process.cwd(), 'dist', 'index.html');
+if (!fs.existsSync(file)) throw new Error('No existe dist/index.html');
+let html = fs.readFileSync(file, 'utf8');
+const before = html;
+const selectPattern = /(<select id="rfPeople"[^>]*>[\s\S]*?<option value="one">1 persona<\/option>)(?![\s\S]*?<option value="two">2 personas<\/option>)/i;
+html = html.replace(selectPattern, '$1<option value="two">2 personas</option>');
+const marker = "var items=[";
+const twoItems = "{n:'Tortilla de patatas para dos',b:'low',t:'mid',p:'two',m:'home',r:'fácil de compartir entre dos'},{n:'Pasta con verduras para dos',b:'low',t:'mid',p:'two',m:'home',r:'una comida sencilla para dos'},";
+if (!html.includes("p:'two'") && html.includes(marker)) html = html.replace(marker, marker + twoItems);
+if (html !== before) fs.writeFileSync(file, html, 'utf8');
+console.log('[product-two-person-fix] opción de 2 personas disponible en el selector de decisiones.');
