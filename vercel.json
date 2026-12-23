@@ -14,16 +14,6 @@
       "permanent": true
     },
     {
-      "source": "/que-cenar-hoy",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/que-cenar-hoy/",
-      "destination": "/",
-      "permanent": true
-    },
-    {
       "source": "/guia/:food/:city",
       "destination": "/:city/:food/",
       "permanent": true
