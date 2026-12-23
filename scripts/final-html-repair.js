@@ -76,8 +76,8 @@ walk(OUT, (file) => {
   // Remove empty legacy homepage section labels that add headings without useful content.
   if (isHome) {
     const beforeCleanup = html;
-    html = html.replace(/<h2\\b[^>]*>\\s*(?:Sobre esta idea|Consejos prácticos|Preguntas sobre esta guía)\\s*<\\/h2>/gi, '');
-    html = html.replace(/<p\\b[^>]*>\\s*Ideas locales\\s*<\\/p>/gi, '');
+    html = html.replace(/<h2\b[^>]*>\s*(?:Sobre esta idea|Consejos prácticos|Preguntas sobre esta guía)\s*<\/h2>/gi, '');
+    html = html.replace(/<p\b[^>]*>\s*Ideas locales\s*<\/p>/gi, '');
     if (html !== beforeCleanup) pages++;
   }
 
