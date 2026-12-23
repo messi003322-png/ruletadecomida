@@ -38,8 +38,8 @@ body:has(#view-home){background:radial-gradient(ellipse at 12% 4%,rgba(255,185,9
 </style>`;
 if (!fs.existsSync(file)) throw new Error('No existe dist/index.html');
 let html=fs.readFileSync(file,'utf8');
-html=html.replace(/<style id="rf-home-visual-refresh">[\\s\\S]*?<\\/style>/i,'');
-if (/<\\/head>/i.test(html)) html=html.replace(/<\\/head>/i,STYLE+'\\n</head>');
+html=html.replace(/<style id="rf-home-visual-refresh">[\s\S]*?<\/style>/i,'');
+if (/<\/head>/i.test(html)) html=html.replace(/<\/head>/i,STYLE+'\n</head>');
 else throw new Error('No se encontró </head> en la portada');
 fs.writeFileSync(file,html,'utf8');
 console.log('[homepage-visual-refresh] Portada renovada: hero, selector, botones y tarjetas responsive.');
