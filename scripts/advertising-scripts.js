@@ -30,15 +30,15 @@ function clean(html) {
   let out = html;
   for (const id of IDS) {
     out = out.replace(
-      new RegExp(`\\s*<script\\b[^>]*\\bid=["']${id}["'][^>]*>[\\s\\S]*?<\\/script>\\s*`, 'gi'),
+      new RegExp(`\\\\s*<script\\\\b[^>]*\\\\bid=["']${id}["'][^>]*>[\\\\s\\\\S]*?<\\\\/script>\\\\s*`, 'gi'),
       '\\n'
     );
   }
   out = out
-    .replace(/\\s*<script\\b[^>]*\\bsrc=["'][^"']*(?:acscdn\\.com|adbpage\\.com|quge5\\.com|al5sm\\.com|monetag|impassabletroubledwistful|profitableratecpmnetwork|adsterra|popads)[^"']*["'][^>]*>\\s*<\\/script>\\s*/gi, '\\n')
-    .replace(/\\s*<script\\b[^>]*>\\s*[\\s\\S]*?(?:a6cc452ba86aee46ecc8449d28cc7873|zxsbhnljps|aclib\\.runAutoTag|popads)[\\s\\S]*?<\\/script>\\s*/gi, '\\n')
-    .replace(/<ins\\b[^>]*(?:adsbygoogle|adsterra|monetag)[^>]*>[\\s\\S]*?<\\/ins>/gi, '')
-    .replace(/<div\\b[^>]*(?:id|class)=["'][^"']*(?:ad-container|adsbygoogle|advertisement|ad-slot)[^"']*["'][^>]*>[\\s\\S]*?<\\/div>/gi, '');
+    .replace(/\s*<script\b[^>]*\bsrc=["'][^"']*(?:acscdn\.com|adbpage\.com|quge5\.com|al5sm\.com|monetag|impassabletroubledwistful|profitableratecpmnetwork|adsterra|popads)[^"']*["'][^>]*>\s*<\/script>\s*/gi, '\n')
+    .replace(/\s*<script\b[^>]*>\s*[\s\S]*?(?:a6cc452ba86aee46ecc8449d28cc7873|zxsbhnljps|aclib\.runAutoTag|popads)[\s\S]*?<\/script>\s*/gi, '\n')
+    .replace(/<ins\b[^>]*(?:adsbygoogle|adsterra|monetag)[^>]*>[\s\S]*?<\/ins>/gi, '')
+    .replace(/<div\b[^>]*(?:id|class)=["'][^"']*(?:ad-container|adsbygoogle|advertisement|ad-slot)[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '');
   return out;
 }
 
