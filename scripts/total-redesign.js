@@ -106,6 +106,84 @@ input,select,textarea{max-width:100%;border-color:var(--rf-line)!important;borde
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>`;
+const CLEAN_CSS=\`<style id="rf-clean-layout">
+:root{--rf-ink:#202a25;--rf-muted:#718078;--rf-green:#246b50;--rf-green-dark:#194f3d;--rf-border:#e8ece8;--rf-bg:#f7f8f6;--rf-surface:#fff;--rf-radius:18px;--rf-soft-shadow:0 4px 18px rgba(22,42,31,.045)}
+html,body{background:var(--rf-bg)!important;color:var(--rf-ink)!important}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:16px!important;line-height:1.6!important}
+header{position:sticky!important;top:0!important;background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--rf-border)!important;box-shadow:none!important;backdrop-filter:blur(14px)!important}
+header .mx-auto{max-width:1180px!important;min-height:68px!important;padding:10px 22px!important}
+header nav{border:0!important;background:transparent!important;gap:4px!important}
+header nav a{min-height:40px!important;padding:8px 13px!important;border-radius:10px!important;color:#536159!important;font-size:.9rem!important;font-weight:650!important}
+header nav a:last-child{background:#edf4ef!important;color:var(--rf-green)!important;box-shadow:none!important}
+main{width:100%!important}
+#view-home{max-width:1180px!important;margin:0 auto!important;padding:30px 24px 70px!important}
+#view-home>section:first-child{max-width:none!important;margin:0 auto 30px!important;padding:48px 46px!important;border:1px solid var(--rf-border)!important;border-radius:22px!important;background:#fff!important;box-shadow:var(--rf-soft-shadow)!important}
+#view-home>section:first-child:before,#view-home>section:first-child:after{display:none!important}
+#view-home h1{max-width:760px!important;font-size:clamp(2.6rem,5vw,4.35rem)!important;line-height:1.05!important;letter-spacing:-.055em!important;margin:0 0 18px!important}
+#view-home h1 strong,#view-home h1 span,#view-home h1 [class*=orange],#view-home h1 [class*=brand]{color:var(--rf-green)!important;-webkit-text-fill-color:var(--rf-green)!important}
+#view-home h2{font-size:clamp(1.55rem,2.7vw,2.1rem)!important;letter-spacing:-.035em!important}
+#view-home p{max-width:68ch!important;font-size:1rem!important;color:var(--rf-muted)!important}
+#ruleta{max-width:920px!important;margin:0 auto 34px!important;padding:28px!important;border:1px solid var(--rf-border)!important;border-radius:20px!important;background:#fff!important;box-shadow:var(--rf-soft-shadow)!important}
+#ruleta h2,#ruleta h3{text-align:left!important}
+#ruleta #wheel{box-shadow:0 0 0 6px #fff,0 0 0 7px var(--rf-border),0 10px 28px rgba(22,42,31,.09)!important}
+#spinBtn{min-height:50px!important;border-radius:12px!important;background:var(--rf-green)!important;box-shadow:none!important;font-size:.96rem!important}
+#spinBtn:hover{background:var(--rf-green-dark)!important;transform:translateY(-1px)!important;box-shadow:none!important}
+#result{border-radius:16px!important;background:#f4f8f4!important;box-shadow:none!important}
+#home-explore{max-width:1040px!important;margin:28px auto!important}
+#home-explore a,.seo-card,.rf-guide-step,.card,.seo-hub-grid>*{border:1px solid var(--rf-border)!important;border-radius:16px!important;background:#fff!important;box-shadow:var(--rf-soft-shadow)!important}
+#home-explore a:hover,.seo-card:hover{border-color:#c7d8cb!important;box-shadow:0 7px 22px rgba(22,42,31,.07)!important;transform:translateY(-1px)!important}
+#rfSeparatedGuidePicker{max-width:1040px!important;margin:30px auto 48px!important}
+.rf-guide-step{padding:22px!important;margin:14px 0!important}
+.rf-guide-step-title{font-size:1rem!important;font-weight:750!important}
+.rf-guide-option{min-height:40px!important;border:1px solid var(--rf-border)!important;border-radius:10px!important;background:#fff!important;color:#47564d!important;padding:9px 13px!important;font-weight:650!important}
+.rf-guide-option:hover,.rf-guide-option.is-active{background:#edf4ef!important;border-color:#b9d1c0!important;color:var(--rf-green)!important}
+.rf-guide-city-search{min-height:46px!important;border:1px solid var(--rf-border)!important;border-radius:11px!important}
+.seo-hub{max-width:1120px!important;margin:0 auto!important;padding:40px 22px!important}
+.seo-hub-grid{gap:14px!important}
+.seo-card{padding:20px!important;text-decoration:none!important}
+input,select,textarea{border:1px solid var(--rf-border)!important;border-radius:11px!important;background:#fff!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(36,107,80,.2)!important;outline-offset:2px!important}
+.rf-final-footer{border-radius:20px 20px 0 0!important;background:#20372c!important}
+@media(min-width:768px){
+ #view-home>section:first-child{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:32px!important}
+ #home-explore{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+ #rfSeparatedGuidePicker{display:block!important}
+ .seo-hub-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:767px){
+ body{font-size:15px!important}
+ header .mx-auto{min-height:60px!important;padding:7px 12px!important;gap:6px!important}
+ header nav{max-width:100%!important;overflow-x:auto!important;scrollbar-width:none!important}
+ header nav a{min-height:36px!important;padding:7px 9px!important;font-size:.77rem!important;white-space:nowrap!important}
+ #view-home{width:100%!important;max-width:620px!important;padding:16px 14px 46px!important}
+ #view-home>section:first-child{display:block!important;margin:0 0 20px!important;padding:25px 20px!important;border-radius:18px!important}
+ #view-home h1{font-size:clamp(2.1rem,9vw,3rem)!important;max-width:14ch!important}
+ #view-home p{font-size:.94rem!important}
+ #ruleta{width:100%!important;max-width:620px!important;margin:0 auto 22px!important;padding:18px 14px!important;border-radius:17px!important}
+ #ruleta h2,#ruleta h3{text-align:center!important}
+ #ruleta #wheel{width:min(72vw,290px)!important;height:auto!important;aspect-ratio:1!important}
+ #spinBtn{width:100%!important;max-width:320px!important;min-height:48px!important}
+ #result{padding:16px!important}
+ #home-explore{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:18px auto!important;padding:4px 0 18px!important}
+ #home-explore>a{min-width:0!important;padding:13px!important;border-radius:13px!important;font-size:.86rem!important;line-height:1.4!important}
+ #rfSeparatedGuidePicker{display:block!important;width:100%!important;max-width:620px!important;margin:22px auto 34px!important}
+ #rfSeparatedGuidePicker>.rf-guide-step{display:block!important;margin:12px 0!important;padding:16px!important;border-radius:15px!important}
+ .rf-guide-step-title{font-size:.98rem!important}
+ .rf-guide-step .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .rf-guide-option,.rf-guide-step button{min-height:38px!important;padding:8px 10px!important;font-size:.82rem!important}
+ .rf-guide-city-search{min-height:44px!important}
+ .seo-hub{padding:26px 14px!important}
+ .seo-hub-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .seo-card{min-width:0!important;padding:14px!important;border-radius:13px!important;font-size:.86rem!important}
+ .rf-final-footer{border-radius:17px 17px 0 0!important}
+}
+@media(max-width:380px){
+ #view-home{padding-left:10px!important;padding-right:10px!important}
+ header nav a{padding:6px 7px!important;font-size:.72rem!important}
+ #home-explore,.seo-hub-grid{gap:7px!important}
+ #rfSeparatedGuidePicker>.rf-guide-step{padding:13px!important}
+}
+</style>\`;
 const SCRIPT=`<script id="rf-roulette-result-reliable">
 (function(){
 'use strict';
@@ -223,7 +301,7 @@ function run(){
   let html=fs.readFileSync(file,'utf8');
   html=html.replace(/<style id="rf-total-redesign">[\s\S]*?<\/style>/i,'');
   html=html.replace(/<script id="rf-roulette-result-reliable">[\s\S]*?<\/script>/i,'');
-  html=html.replace(/<\/head\s*>/i,CSS+'\n</head>');
+  html=html.replace(/<\/head\s*>/i,CSS+'\n'+CLEAN_CSS+'\n</head>');
   if(path.relative(DIST,file).replace(/\\/g,'/')==='index.html')html=html.replace(/<\/body\s*>/i,SCRIPT+'\n</body>');
   fs.writeFileSync(file,html,'utf8');pages++;
  });
