@@ -106,7 +106,7 @@ input,select,textarea{max-width:100%;border-color:var(--rf-line)!important;borde
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>`;
-const CLEAN_CSS=\`<style id="rf-clean-layout">
+const CLEAN_CSS=`<style id="rf-clean-layout">
 :root{--rf-ink:#202a25;--rf-muted:#718078;--rf-green:#246b50;--rf-green-dark:#194f3d;--rf-border:#e8ece8;--rf-bg:#f7f8f6;--rf-surface:#fff;--rf-radius:18px;--rf-soft-shadow:0 4px 18px rgba(22,42,31,.045)}
 html,body{background:var(--rf-bg)!important;color:var(--rf-ink)!important}
 body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-size:16px!important;line-height:1.6!important}
@@ -183,7 +183,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  #home-explore,.seo-hub-grid{gap:7px!important}
  #rfSeparatedGuidePicker>.rf-guide-step{padding:13px!important}
 }
-</style>\`;
+</style>`;
 const SCRIPT=`<script id="rf-roulette-result-reliable">
 (function(){
 'use strict';
