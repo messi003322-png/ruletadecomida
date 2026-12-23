@@ -1,0 +1,192 @@
+'use strict';
+const fs=require('fs');
+const path=require('path');
+const DIST=path.join(__dirname,'..','dist');
+const CSS=`<style id="rf-total-redesign">
+:root{--rf-ink:#17231f;--rf-muted:#66746d;--rf-paper:#f6f7f4;--rf-white:#fff;--rf-line:#e4e9e3;--rf-green:#176b50;--rf-green-dark:#10523d;--rf-lime:#d8f36a;--rf-orange:#f16a35;--rf-shadow:0 16px 48px rgba(24,43,33,.08);--rf-radius:24px}
+*{box-sizing:border-box}html{background:var(--rf-paper)!important;scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0!important;background:var(--rf-paper)!important;color:var(--rf-ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;-webkit-font-smoothing:antialiased;line-height:1.6;overflow-x:hidden}body:before,body:after{pointer-events:none}
+header{position:sticky!important;top:0!important;z-index:100!important;background:rgba(255,255,255,.92)!important;border-bottom:1px solid var(--rf-line)!important;box-shadow:0 4px 22px rgba(23,35,31,.045)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+header .mx-auto{max-width:1280px!important;min-height:72px!important;padding:10px 24px!important}
+header nav{display:flex!important;align-items:center!important;gap:5px!important;padding:5px!important;border:1px solid var(--rf-line)!important;border-radius:999px!important;background:#f7f9f6!important}
+header nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:42px!important;padding:8px 15px!important;border-radius:999px!important;color:#42564b!important;font-size:.9rem!important;font-weight:700!important;text-decoration:none!important;transition:background .2s,color .2s,transform .2s!important}
+header nav a:hover{background:#eaf2eb!important;color:var(--rf-green)!important;transform:translateY(-1px)!important}
+header nav a:last-child{background:var(--rf-green)!important;color:#fff!important;box-shadow:0 6px 16px rgba(23,107,80,.18)!important}
+main{max-width:100%!important;overflow:visible!important}h1,h2,h3,h4{color:var(--rf-ink)!important;letter-spacing:-.04em!important;line-height:1.15!important}h1{font-weight:900!important}h2{font-weight:850!important}h3,h4{font-weight:800!important}p{color:var(--rf-muted)!important;line-height:1.72!important}a{touch-action:manipulation}button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(23,107,80,.28)!important;outline-offset:3px}
+#view-home{max-width:1320px!important;margin:0 auto!important;padding:24px clamp(14px,3vw,34px) 64px!important}
+#view-home>section:first-child{position:relative!important;isolation:isolate!important;max-width:1260px!important;margin:12px auto 28px!important;padding:clamp(24px,4vw,54px)!important;border:1px solid #dfe8df!important;border-radius:32px!important;background:linear-gradient(130deg,#eef5ed 0%,#f8faf5 54%,#e9f2e7 100%)!important;box-shadow:var(--rf-shadow)!important;overflow:hidden!important}
+#view-home>section:first-child:before{content:"";position:absolute;z-index:-1;right:-110px;top:-150px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,#d8f36a 0%,rgba(216,243,106,.22) 38%,transparent 70%);opacity:.7;pointer-events:none}
+#view-home>section:first-child:after{content:"";position:absolute;z-index:-1;right:13%;bottom:-230px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(23,107,80,.12);box-shadow:0 0 0 35px rgba(23,107,80,.025),0 0 0 75px rgba(23,107,80,.02);pointer-events:none}
+#view-home h1{max-width:780px!important;font-size:clamp(2.5rem,5.6vw,5rem)!important;line-height:1.01!important;letter-spacing:-.065em!important;margin:0 0 20px!important}
+#view-home h1 strong,#view-home h1 span,#view-home h1 [class*=orange],#view-home h1 [class*=brand]{color:var(--rf-green)!important;-webkit-text-fill-color:var(--rf-green)!important;background:none!important}
+#view-home h2{font-size:clamp(1.55rem,3vw,2.25rem)!important}
+#view-home section{scroll-margin-top:96px}
+#ruleta{max-width:1100px!important;margin:0 auto 34px!important;padding:clamp(18px,3vw,34px)!important;border:1px solid var(--rf-line)!important;border-radius:28px!important;background:#fff!important;box-shadow:0 18px 50px rgba(23,35,31,.075)!important;filter:none!important}
+#ruleta h2,#ruleta h3{text-align:center!important}
+#ruleta #wheel{display:block!important;max-width:100%!important;border-radius:50%!important;background:#fff!important;box-shadow:0 0 0 9px #fff,0 0 0 10px #e6ece5,0 18px 44px rgba(23,35,31,.14)!important}
+#spinBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;min-width:220px!important;min-height:58px!important;padding:15px 28px!important;border:0!important;border-radius:16px!important;background:var(--rf-green)!important;color:#fff!important;font-size:1.02rem!important;font-weight:850!important;box-shadow:0 12px 24px rgba(23,107,80,.2)!important;transition:transform .18s,background .18s,box-shadow .18s!important}
+#spinBtn:hover{background:var(--rf-green-dark)!important;transform:translateY(-2px)!important;box-shadow:0 16px 30px rgba(23,107,80,.24)!important}
+#spinBtn:disabled{opacity:.72!important;cursor:wait!important;transform:none!important}
+#result{display:none!important;margin:22px auto 0!important;max-width:700px!important;padding:24px!important;border:1px solid #d5e5d7!important;border-radius:22px!important;background:linear-gradient(135deg,#f0f7ef,#fff)!important;box-shadow:0 12px 30px rgba(23,107,80,.08)!important;filter:none!important;text-align:center!important}
+#result.rf-result-visible{display:block!important;animation:rfResultIn .35s ease-out both}
+#resultName{display:block!important;margin:8px 0!important;color:var(--rf-green-dark)!important;font-size:clamp(1.7rem,4vw,2.5rem)!important;font-weight:900!important;line-height:1.1!important;letter-spacing:-.045em!important}
+#resultBadge{display:inline-flex!important;padding:6px 12px!important;border-radius:999px!important;background:#e2f0e2!important;color:var(--rf-green)!important;font-size:.76rem!important;font-weight:850!important;text-transform:uppercase!important;letter-spacing:.07em!important}
+#resultDesc{margin:8px auto!important;max-width:560px!important}
+#resultTags{display:flex!important;justify-content:center!important;gap:8px!important;flex-wrap:wrap!important}
+#resultTags span{padding:7px 12px!important;border-radius:999px!important;background:#eaf0e9!important;color:#3e5546!important;font-weight:750!important}
+#home-explore{max-width:1160px!important;margin:30px auto!important;padding:16px 0 28px!important}
+#home-explore a,.seo-card,.rf-guide-step,.card,.seo-hub-grid>*{border:1px solid var(--rf-line)!important;border-radius:20px!important;background:#fff!important;box-shadow:0 8px 24px rgba(23,35,31,.045)!important}
+#home-explore a:hover,.seo-card:hover{border-color:#b9d1c0!important;box-shadow:0 14px 32px rgba(23,35,31,.09)!important;transform:translateY(-2px)!important}
+#rfSeparatedGuidePicker{max-width:1120px!important;margin:34px auto 52px!important;padding:0 4px 16px!important}
+.rf-guide-step{padding:22px!important;margin:16px 0!important}
+.rf-guide-step-title{font-size:1.1rem!important;color:var(--rf-ink)!important}
+.rf-guide-option{min-height:42px!important;border:1px solid var(--rf-line)!important;border-radius:999px!important;background:#fff!important;color:#42564b!important;padding:10px 15px!important;font-weight:700!important}
+.rf-guide-option:hover,.rf-guide-option.is-active{background:#eaf3eb!important;border-color:#a9cbb4!important;color:var(--rf-green)!important}
+.rf-guide-city-search{min-height:48px!important;border:1px solid var(--rf-line)!important;border-radius:14px!important;background:#fff!important}
+.seo-hub{max-width:1200px!important;margin:0 auto!important;padding:44px 20px!important}.seo-hub-grid{gap:16px!important}.seo-card{padding:22px!important;color:var(--rf-ink)!important;text-decoration:none!important}
+.rf-final-footer{margin-top:64px!important;background:#172b23!important;color:#fff!important;border-radius:30px 30px 0 0!important}
+.rf-final-footer p,.rf-final-footer a{color:rgba(255,255,255,.78)!important}.rf-final-footer a:hover{color:#d8f36a!important}
+input,select,textarea{max-width:100%;border-color:var(--rf-line)!important;border-radius:12px!important}
+@keyframes rfResultIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:767px){
+ header .mx-auto{min-height:62px!important;padding:7px 12px!important;gap:6px!important}
+ header nav{gap:2px!important;padding:3px!important;max-width:100%;overflow-x:auto;scrollbar-width:none}
+ header nav a{min-height:38px!important;padding:7px 10px!important;font-size:.78rem!important;white-space:nowrap!important}
+ #view-home{padding:12px 12px 44px!important}
+ #view-home>section:first-child{margin:4px auto 20px!important;padding:24px 18px!important;border-radius:24px!important}
+ #view-home h1{font-size:clamp(2.25rem,11vw,3.35rem)!important}
+ #ruleta{padding:16px 12px!important;border-radius:22px!important}
+ #ruleta .relative.w-full{max-width:min(82vw,340px)!important}
+ #wheel{width:100%!important;height:auto!important;aspect-ratio:1!important}
+ #spinBtn{width:100%!important;max-width:330px!important;min-width:0!important}
+ #result{padding:18px 14px!important}
+ #rfSeparatedGuidePicker{padding-left:0!important;padding-right:0!important}
+ .rf-guide-step{padding:16px!important;border-radius:18px!important}
+ .seo-hub{padding:30px 14px!important}.seo-hub-grid{grid-template-columns:1fr!important;gap:12px!important}
+ .rf-final-footer{border-radius:24px 24px 0 0!important}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>`;
+const SCRIPT=`<script id="rf-roulette-result-reliable">
+(function(){
+'use strict';
+var COLORS=['#176b50','#f16a35','#d8a83f','#547eae','#8c6ab0','#e18a9a','#4e9c91','#d77d43','#7894b9','#b6a04e'];
+var FALLBACK=[
+{name:'Tostadas con tomate',meal:'Desayuno',time:8,budget:'€',desc:'Un desayuno clásico, sencillo y rápido.'},
+{name:'Huevos revueltos',meal:'Desayuno',time:10,budget:'€',desc:'Una opción caliente y saciante.'},
+{name:'Avena con fruta',meal:'Desayuno',time:7,budget:'€',desc:'Avena cremosa con fruta fresca.'},
+{name:'Yogur con granola',meal:'Desayuno',time:5,budget:'€',desc:'Una combinación fresca y crujiente.'},
+{name:'Tortilla de patatas',meal:'Comida',time:25,budget:'€',desc:'Un clásico que siempre apetece.'},
+{name:'Pasta al pesto',meal:'Comida',time:15,budget:'€',desc:'Pasta rápida con pesto y queso.'},
+{name:'Arroz con verduras',meal:'Comida',time:25,budget:'€',desc:'Arroz sabroso con verduras.'},
+{name:'Ensalada completa',meal:'Comida',time:12,budget:'€€',desc:'Una ensalada variada y completa.'},
+{name:'Yogur con fruta',meal:'Merienda',time:5,budget:'€',desc:'Una merienda ligera y fresca.'},
+{name:'Batido de plátano',meal:'Merienda',time:8,budget:'€',desc:'Batido casero de plátano.'},
+{name:'Tostada con mermelada',meal:'Merienda',time:5,budget:'€',desc:'Una merienda dulce y sencilla.'},
+{name:'Frutos secos y fruta',meal:'Merienda',time:2,budget:'€',desc:'Un tentempié sin preparación.'},
+{name:'Tacos de pollo',meal:'Cena',time:25,budget:'€€',desc:'Tacos con pollo y verduras.'},
+{name:'Pizza de sartén',meal:'Cena',time:20,budget:'€',desc:'Pizza rápida sin encender el horno.'},
+{name:'Ensalada de garbanzos',meal:'Cena',time:10,budget:'€',desc:'Una cena fresca con legumbres.'},
+{name:'Pasta cremosa de limón',meal:'Cena',time:18,budget:'€',desc:'Pasta con una salsa suave de limón.'},
+{name:'Quesadillas de verduras',meal:'Cena',time:15,budget:'€',desc:'Tortillas doradas con verduras y queso.'},
+{name:'Hamburguesa casera',meal:'Cena',time:25,budget:'€€',desc:'Hamburguesa preparada a tu gusto.'}
+];
+function nameOf(x){if(typeof x==='string')return x.trim();if(!x||typeof x!=='object')return '';return String(x.name||x.food||x.title||x.plato||x.label||'').trim();}
+function normalise(x){if(typeof x==='string')return {name:x,meal:'Idea',time:15,budget:'€',desc:'Una idea para tu próxima comida.'};var n=nameOf(x);return n?{name:n,meal:x.meal||x.moment||x.category||'Idea',time:x.time||x.minutes||15,budget:x.budget||x.price||'€',desc:x.desc||x.description||'Una idea para salir de la rutina.'}:null;}
+function getDishes(){
+ var raw=window.__RF_DISHES_ALL;
+ if(!Array.isArray(raw)||!raw.length){var banks=window.__RF_DISH_BANKS||{};raw=Object.keys(banks).reduce(function(a,k){return a.concat(Array.isArray(banks[k])?banks[k]:[])},[]);}
+ var out=(Array.isArray(raw)?raw:[]).map(normalise).filter(Boolean);
+ return out.length>=2?out:FALLBACK.slice();
+}
+function ensureResult(){
+ var result=document.getElementById('result');
+ if(!result){result=document.createElement('section');result.id='result';var wheel=document.getElementById('wheel');(wheel&&wheel.parentElement?wheel.parentElement:document.getElementById('ruleta')).appendChild(result);}
+ result.innerHTML='<span id="resultBadge">TU RESULTADO</span><div id="resultName" aria-live="polite"></div><p id="resultDesc"></p><div id="resultTags"></div>';
+ result.setAttribute('aria-live','polite');result.setAttribute('role','status');
+ return result;
+}
+function draw(ctx,size,dishes,rotation){
+ var c=size/2,r=size/2-5,n=dishes.length,arc=Math.PI*2/n;
+ ctx.clearRect(0,0,size,size);
+ for(var i=0;i<n;i++){
+  var start=rotation+i*arc,end=start+arc;
+  ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();
+  ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;ctx.stroke();
+  ctx.save();ctx.translate(c,c);ctx.rotate(start+arc/2);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+  ctx.font='800 '+Math.max(9,Math.min(15,r/(n>16?17:13)))+'px system-ui,sans-serif';
+  var label=dishes[i].name;ctx.fillText(label.length>18?label.slice(0,16)+'…':label,r-13,0);ctx.restore();
+ }
+ ctx.beginPath();ctx.arc(c,c,r*.16,0,Math.PI*2);ctx.fillStyle='#17372a';ctx.fill();
+ ctx.beginPath();ctx.arc(c,c,r*.105,0,Math.PI*2);ctx.fillStyle='#d8f36a';ctx.fill();
+}
+function showResult(d){
+ var box=ensureResult(),name=document.getElementById('resultName'),badge=document.getElementById('resultBadge'),desc=document.getElementById('resultDesc'),tags=document.getElementById('resultTags');
+ badge.textContent=d.meal||'TU RESULTADO';name.textContent=d.name;desc.textContent=d.desc||'¡Ya tienes una idea para tu próxima comida!';
+ tags.innerHTML='<span>⏱ '+d.time+' min</span><span>Presupuesto '+d.budget+'</span>';
+ box.classList.remove('hidden');box.classList.add('rf-result-visible');box.style.setProperty('display','block','important');
+ box.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+function init(){
+ var canvas=document.getElementById('wheel'),oldButton=document.getElementById('spinBtn');
+ if(!canvas||!oldButton||!canvas.getContext)return false;
+ if(oldButton.dataset.rfNewWheel==='1')return true;
+ var button=oldButton.cloneNode(true);oldButton.parentNode.replaceChild(button,oldButton);button.dataset.rfNewWheel='1';
+ var ctx=canvas.getContext('2d');if(!ctx)return false;
+ var dishes=getDishes(),rotation=0,spinning=false,size=300,selected=null;
+ var label=document.getElementById('spinLabel');
+ function resize(){
+  var parent=canvas.parentElement,available=parent?parent.getBoundingClientRect().width:320;
+  size=Math.max(230,Math.min(420,Math.floor(available||320)));
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.floor(size*dpr);canvas.height=Math.floor(size*dpr);
+  canvas.style.width=size+'px';canvas.style.height=size+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,size,dishes,rotation);
+ }
+ function spin(){
+  if(spinning)return;
+  dishes=getDishes();if(!dishes.length)return;
+  spinning=true;button.disabled=true;button.setAttribute('aria-busy','true');
+  if(label)label.textContent='Girando…';
+  var result=document.getElementById('result');if(result){result.classList.remove('rf-result-visible');result.classList.add('hidden');}
+  var index=Math.floor(Math.random()*dishes.length),arc=Math.PI*2/dishes.length;
+  var target=-Math.PI/2-(index+.5)*arc;
+  var delta=5*Math.PI*2+((target-rotation)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  var start=rotation,began=performance.now(),duration=window.matchMedia('(prefers-reduced-motion: reduce)').matches?350:3600;
+  function frame(now){
+   var p=Math.min(1,(now-began)/duration),ease=1-Math.pow(1-p,4);
+   rotation=start+delta*ease;draw(ctx,size,dishes,rotation);
+   if(p<1){requestAnimationFrame(frame);return;}
+   rotation=rotation%(Math.PI*2);selected=dishes[index];showResult(selected);
+   spinning=false;button.disabled=false;button.removeAttribute('aria-busy');
+   if(label)label.textContent='Girar otra vez';
+  }
+  requestAnimationFrame(frame);
+ }
+ button.addEventListener('click',function(e){e.preventDefault();spin();});
+ canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Ruleta de comida. Pulsa Girar ruleta para elegir un plato.');
+ resize();
+ if(window.ResizeObserver){new ResizeObserver(resize).observe(canvas.parentElement||canvas);}else window.addEventListener('resize',resize,{passive:true});
+ window.addEventListener('pageshow',resize);
+ button.disabled=false;
+ return true;
+}
+var tries=0;function boot(){if(init())return;if(++tries<30)setTimeout(boot,150);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
+</script>`;
+function walk(dir,cb){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p,cb);else if(/\.html$/i.test(e.name))cb(p);}}
+function run(){
+ if(!fs.existsSync(DIST))throw new Error('No existe dist/. Ejecuta el build antes del rediseño.');
+ let pages=0;
+ walk(DIST,file=>{
+  let html=fs.readFileSync(file,'utf8');
+  html=html.replace(/<style id="rf-total-redesign">[\s\S]*?<\/style>/i,'');
+  html=html.replace(/<script id="rf-roulette-result-reliable">[\s\S]*?<\/script>/i,'');
+  html=html.replace(/<\/head\s*>/i,CSS+'\n</head>');
+  if(path.relative(DIST,file).replace(/\\/g,'/')==='index.html')html=html.replace(/<\/body\s*>/i,SCRIPT+'\n</body>');
+  fs.writeFileSync(file,html,'utf8');pages++;
+ });
+ console.log('[total-redesign] new design applied to '+pages+' pages; roulette result controller installed.');
+}
+if(require.main===module)run();module.exports={run};
