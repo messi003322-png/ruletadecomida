@@ -1,14 +1,7 @@
 'use strict';
-/**
- * Fix ruleta: demasiados platos = segmentos ilegibles.
- * - Limita a 12 platos en la rueda
- * - Fuente mas grande y truncado inteligente
- */
 const fs = require('fs');
 const path = require('path');
 const DIST = path.join(__dirname, '..', 'dist');
-
-const NEW_DRAW_CHUNK = "var fontSize = Math.max(11, Math.min(16, radius / Math.max(8, n * 0.55)));\n        ctx.font = '700 ' + fontSize + 'px \\"DM Sans\\", system-ui, sans-serif';\n        var raw = dishes[i].name;\n        var maxChars = n <= 8 ? 18 : (n <= 12 ? 14 : 10);\n        var label = raw.length > maxChars ? raw.slice(0, maxChars - 1) + '…' : raw;\n        ctx.fillText(label, radius - 12, 4);";
 
 function walk(dir, cb) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -22,56 +15,34 @@ function patchHtml(html) {
   let out = html;
   let changed = false;
 
-  if (out.includes('radius / 15.5') && out.includes('raw.length > 14')) {
+  // 1) Limit dishes at constructor
+  if (out.includes('function Roulette(canvas, dishes)') && out.includes('this.dishes = dishes;') && !out.includes('rfWheelCap')) {
     out = out.replace(
-      /ctx\.font\s*=\s*'700 '\s*\+\s*Math\.max\(9,\s*radius\s*\/\s*15\.5\)\s*\+\s*'px "DM Sans", system-ui, sans-serif';\s*var raw\s*=\s*dishes\[i\]\.name;\s*var label\s*=\s*raw\.length\s*>\s*14\s*\?\s*raw\.slice\(0,\s*12\)\s*\+\s*'…'\s*:\s*raw;\s*ctx\.fillText\(label,\s*radius\s*-\s*14,\s*4\);/g,
-      NEW_DRAW_CHUNK
+      /function Roulette\(canvas, dishes\)\s*\{\s*this\.canvas\s*=\s*canvas;\s*this\.ctx\s*=\s*canvas\.getContext\('2d'\);\s*this\.dishes\s*=\s*dishes;/, 
+      "function Roulette(canvas, dishes) {\n    this.canvas = canvas;\n    this.ctx = canvas.getContext('2d');\n    var rfWheelCap = 12;\n    this.dishes = (dishes && dishes.length > rfWheelCap) ? dishes.slice().sort(function(){return Math.random()-0.5}).slice(0, rfWheelCap) : dishes;"
     );
-    if (out.includes('maxChars')) changed = true;
+    if (out.includes('rfWheelCap')) changed = true;
   }
 
-  if (!out.includes('rf-wheel-limit-12') && out.includes('id="wheel"')) {
-    const inject = [
-      '<script id="rf-wheel-limit-12">',
-      '(function(){',
-      'function limitDishes(list){',
-      '  if(!list||list.length<=12)return list;',
-      '  var copy=list.slice();',
-      '  for(var i=copy.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=copy[i];copy[i]=copy[j];copy[j]=t;}',
-      '  return copy.slice(0,12);',
-      '}',
-      'function improveDraw(obj){',
-      '  if(!obj||typeof obj.draw!=="function")return;',
-      '  var orig=obj.draw.bind(obj);',
-      '  obj.draw=function(){',
-      '    if(this.dishes&&this.dishes.length>12)this.dishes=limitDishes(this.dishes);',
-      '    return orig();',
-      '  };',
-      '  if(obj.dishes&&obj.dishes.length>12){obj.dishes=limitDishes(obj.dishes);try{obj.draw();}catch(e){}}',
-      '}',
-      'function patch(){',
-      '  var canvas=document.getElementById("wheel");',
-      '  if(!canvas)return;',
-      '  var keys=Object.keys(window);',
-      '  for(var k=0;k<keys.length;k++){',
-      '    try{var obj=window[keys[k]];',
-      '      if(obj&&obj.dishes&&Array.isArray(obj.dishes)&&typeof obj.draw==="function")improveDraw(obj);',
-      '    }catch(e){}',
-      '  }',
-      '  // Also scan for objects on common names',
-      '  ["wheel","Wheel","ruleta","Ruleta","app","App"].forEach(function(n){try{if(window[n])improveDraw(window[n]);}catch(e){}});',
-      '}',
-      'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",patch);',
-      'else patch();',
-      'setTimeout(patch,400);',
-      'setTimeout(patch,1200);',
-      'setTimeout(patch,2500);',
-      '})();',
-      '</script>'
-    ].join('\n');
-    if (/<\/body>/i.test(out)) {
-      out = out.replace(/<\/body>/i, inject + '\n</body>');
-      changed = true;
+  // 2) Better font + truncation based on segment count
+  if (out.includes("radius / 15.5") && out.includes('raw.length > 14')) {
+    const before = out;
+    out = out.replace(
+      /ctx\.font\s*=\s*'700 '\s*\+\s*Math\.max\(9,\s*radius\s*\/\s*15\.5\)\s*\+\s*'px "DM Sans", system-ui, sans-serif';\s*var raw\s*=\s*dishes\[i\]\.name;\s*var label\s*=\s*raw\.length\s*>\s*14\s*\?\s*raw\.slice\(0,\s*12\)\s*\+\s*'…'\s*:\s*raw;\s*ctx\.fillText\(label,\s*radius\s*-\s*14,\s*4\);/,
+      "var fontSize = Math.max(11, Math.min(15, radius / Math.max(7, n * 0.5)));\n        ctx.font = '700 ' + fontSize + 'px \"DM Sans\", system-ui, sans-serif';\n        var raw = dishes[i].name;\n        var maxChars = n <= 8 ? 16 : (n <= 12 ? 13 : 10);\n        var label = raw.length > maxChars ? raw.slice(0, maxChars - 1) + '…' : raw;\n        ctx.fillText(label, radius - 12, 4);"
+    );
+    if (out !== before) changed = true;
+  }
+
+  // 3) When filters update dishes, also cap
+  if (out.includes('.dishes =') && !out.includes('rfCapDishes')) {
+    // soft runtime safety net
+    if (!out.includes('rf-wheel-limit-12') && out.includes('id="wheel"')) {
+      const inject = '<script id="rf-wheel-limit-12">(function(){function cap(a){if(!a||a.length<=12)return a;var c=a.slice();for(var i=c.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=c[i];c[i]=c[j];c[j]=t;}return c.slice(0,12);}var _R=window.Roulette;if(typeof _R==="function"){window.Roulette=function(canvas,dishes){return new _R(canvas,cap(dishes));};window.Roulette.prototype=_R.prototype;}document.addEventListener("click",function(){setTimeout(function(){try{var keys=Object.keys(window);for(var i=0;i<keys.length;i++){var o=window[keys[i]];if(o&&o.dishes&&o.dishes.length>12&&typeof o.draw==="function"){o.dishes=cap(o.dishes);o.draw();}}}catch(e){}},50);},true);})();</script>';
+      if (/<\/body>/i.test(out)) {
+        out = out.replace(/<\/body>/i, inject + '\n</body>');
+        changed = true;
+      }
     }
   }
 
@@ -83,14 +54,14 @@ function run() {
   var n = 0;
   walk(DIST, function(file) {
     var html = fs.readFileSync(file, 'utf8');
-    if (!html.includes('id="wheel"') && !html.includes('radius / 15.5')) return;
+    if (html.indexOf('Roulette') === -1 && html.indexOf('id="wheel"') === -1) return;
     var result = patchHtml(html);
     if (result.changed) {
       fs.writeFileSync(file, result.out, 'utf8');
       n++;
     }
   });
-  console.log('[wheel-fix] Ruleta parcheada en ' + n + ' paginas (max 12 platos, tipografia legible).');
+  console.log('[wheel-fix] Ruleta arreglada en ' + n + ' paginas: max 12 platos + texto legible.');
 }
 
 if (require.main === module) run();
