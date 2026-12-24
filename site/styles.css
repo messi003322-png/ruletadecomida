@@ -75,3 +75,39 @@ body{color:#172219}
   .game-content small{color:#465342}
   .nav nav a{color:#f0f5ed}
 }
+
+
+/* MODO SOLICITADO: TODO EL TEXTO EN NEGRO, CON FONDOS CLAROS PARA MANTENER CONTRASTE */
+:root{--ink:#000000;--paper:#f4f6ef}
+body,body *{color:#000000!important}
+header,.hero,.daily,footer,.dialog-head{
+  background:#e9eee3!important;
+  color:#000!important;
+}
+header{border-bottom:1px solid #cbd5c5}
+.hero:after{opacity:.22}
+.hero .feature{background:#dce5d6;border-color:#c5d0bf;box-shadow:0 16px 38px #00000014}
+.feature-card,.daily-card,.dialog,.inline-stage,.panel{background:#fff!important}
+.nav nav{color:#000!important}
+.nav nav a,.nav nav a:hover{color:#000!important}
+.nav-cta,.btn.primary,.quick-votes button,.game-content button,.stage-btn,
+.daily-bottom button,.feature-bottom button{
+  background:#c9ff57!important;
+  color:#000!important;
+  border:1px solid #8eae45!important;
+}
+.btn.ghost{background:#fff!important;color:#000!important;border:1px solid #9da997!important}
+.nav>button{color:#000!important}
+.nav nav{background:#e9eee3!important}
+.proof>span{background:#d8e2d2!important;border-color:#e9eee3}
+.ticker{background:#c9ff57!important}
+.game-content button:hover,.stage-btn:hover,.daily-bottom button:hover{background:#b9ed49!important}
+.overlay{background:#00000066!important}
+.dialog-head{border-bottom:1px solid #d5ddcf}
+.dialog-head button{background:#fff!important;border-color:#9da997!important}
+.answer.correct,.pick.selected,.feedback{background:#e5f1d8!important}
+.answer.wrong{background:#f8e6e1!important}
+@media(max-width:680px){
+  .nav nav{background:#e9eee3!important}
+  .nav nav a{color:#000!important}
+}
