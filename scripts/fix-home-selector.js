@@ -235,14 +235,14 @@ function buildScript() {
 function run() {
   if (!fs.existsSync(INDEX)) return false;
   const { cities, foodsByMoment } = discoverFromDist();
-  const totalFoods = Object.values(foodsByMoment).reduce((n, a) => n + a.length, 0);
+  const totalFoods = new Set(Object.values(foodsByMoment).flat()).size;
   if (!cities.length || totalFoods === 0) {
     console.warn('[fix-home-selector] dist sin guías públicas');
     return false;
   }
 
   let html = fs.readFileSync(INDEX, 'utf8');
-  html = html.replace(/20 comidas\\s*·\\s*79 ciudades/i, `${totalFoods} comidas · ${cities.length} ciudades`);
+  html = html.replace(/20 comidas\\s*·\\s*79 ciudades/gi, `${totalFoods} comidas · ${cities.length} ciudades`);
   html = html.replace(/<style id="rf-separated-guide-selector">[\s\S]*?<\/style>/i, '');
   html = html.replace(/<script id="rf-separated-guide-selector-js">[\s\S]*?<\/script>/i, '');
   html = html.replace(/<section class="rf-guide-picker"[\s\S]*?<\/section>/i, '');
