@@ -66,7 +66,15 @@ function injectNoIndex(html) {
 
 function isThinDeepPage(rel) {
   const parts = rel.replace(/\/index\.html$/i, '').split('/').filter(Boolean);
-  if (parts.length >= 3 && CITIES.includes(parts[0])) return true;
+  const moments = ['desayuno','almuerzo','merienda','cena','brunch','media-manana','noche'];
+  const first = parts[0] || '';
+  const isCity = moments.some(moment => fs.existsSync(path.join(DIST, first, moment, 'index.html')));
+  // City + food hubs and city + moment + food pages stay out of the index
+  // until they have Search Console traffic evidence and verified local value.
+  if (isCity && parts.length >= 2 && (
+    (parts.length >= 3 && moments.includes(parts[1])) ||
+    (parts.length === 2 && !moments.includes(parts[1]))
+  )) return true;
   if (/^ruleta-de-[a-z0-9-]+\/?index\.html$/i.test(rel)) return true;
   return false;
 }
