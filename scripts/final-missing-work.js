@@ -27,9 +27,9 @@ function writeOgImage(){
  circle(938,315,12,gold);
  text('RULETA DE COMIDA',112,120,5,green);
  rect(112,183,94,6,orange);
- text('QUE COMEMOS',112,238,11,deep);
- text('HOY?',112,338,11,deep);
- text('IDEAS PARA DECIDIR EN SEGUNDOS',116,444,4,green);
+ text('QUE COMEMOS',112,238,8,deep);
+ text('HOY?',112,338,8,deep);
+ text('IDEAS PARA DECIDIR EN SEGUNDOS',116,444,3,green);
  rect(112,500,310,2,sage);
  text('GRATIS - SIN REGISTRO',116,526,3,green);
  const raw=Buffer.alloc((W*4+1)*H);for(let y=0;y<H;y++){const off=y*(W*4+1);raw[off]=0;pixels.copy(raw,off+1,y*W*4,(y+1)*W*4)}
