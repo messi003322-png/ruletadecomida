@@ -120,3 +120,7 @@ header{border-bottom:1px solid #cbd5c5}
   border:1px solid #aeb9a7!important;
 }
 .game-link b{color:#000000!important}
+
+/* Portada sin bloque de juego destacado */
+.hero-grid{grid-template-columns:1fr}
+.hero-grid>div:first-child{max-width:760px}
