@@ -111,3 +111,12 @@ header{border-bottom:1px solid #cbd5c5}
   .nav nav{background:#e9eee3!important}
   .nav nav a{color:#000!important}
 }
+
+
+/* CORRECCIÓN: CTAs oscuros que quedaban como bloques negros en móvil */
+.game-link{
+  background:#ffffff!important;
+  color:#000000!important;
+  border:1px solid #aeb9a7!important;
+}
+.game-link b{color:#000000!important}
