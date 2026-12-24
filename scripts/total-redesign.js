@@ -177,6 +177,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .seo-card{min-width:0!important;padding:14px!important;border-radius:13px!important;font-size:.86rem!important}
  .rf-final-footer{border-radius:17px 17px 0 0!important}
 }
+/* FIX MOBILE CENTERING: prevent narrow, left-aligned inner wrappers */
+@media(max-width:767px){
+ #view-home{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}
+ #view-home>*{box-sizing:border-box!important}
+ #view-home #home-explore{display:block!important;width:100%!important;max-width:620px!important;margin:22px auto!important;padding:4px 0 18px!important;position:relative!important;left:auto!important;right:auto!important;transform:none!important}
+ #view-home #home-explore>div{display:grid!important;width:100%!important;max-width:none!important;min-width:0!important;margin-left:auto!important;margin-right:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #view-home #home-explore>a{display:flex!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important}
+ #view-home #home-explore h2,#view-home #home-explore h3,#view-home #home-explore p{width:100%!important;max-width:none!important}
+ #view-home #rfSeparatedGuidePicker{width:100%!important;max-width:620px!important;margin-left:auto!important;margin-right:auto!important}
+ #view-home #ruleta{width:100%!important;max-width:620px!important;margin-left:auto!important;margin-right:auto!important}
+}
 @media(max-width:380px){
  #view-home{padding-left:10px!important;padding-right:10px!important}
  header nav a{padding:6px 7px!important;font-size:.72rem!important}
