@@ -124,3 +124,22 @@ header{border-bottom:1px solid #cbd5c5}
 /* Portada sin bloque de juego destacado */
 .hero-grid{grid-template-columns:1fr}
 .hero-grid>div:first-child{max-width:760px}
+
+
+/* Ajustes móvil: título del juego sin desbordamiento y zona de juego visible */
+.inline-game .section-head{min-width:0}
+.inline-game .section-head>div{min-width:0;width:100%}
+.inline-game .section-head h2{
+  font-size:clamp(30px,8.5vw,54px);
+  line-height:1.02;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.inline-stage{width:100%;min-height:180px}
+.inline-stage:empty{min-height:180px}
+@media(max-width:680px){
+  .inline-game{padding-top:32px}
+  .inline-game .section-head{margin-bottom:20px}
+  .inline-game .section-head h2{font-size:clamp(30px,8vw,42px)}
+  .inline-stage{padding:14px;min-height:180px}
+}
