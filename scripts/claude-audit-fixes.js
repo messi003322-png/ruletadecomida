@@ -138,17 +138,10 @@ function run() {
     }
     if (html !== before) { fs.writeFileSync(file, html, 'utf8'); textFixed++; }
   });
-  writeQueCenarHoy();
+  fs.rmSync(path.join(DIST, 'que-cenar-hoy'), { recursive: true, force: true });
   writeComidasPorCiudad();
   writeLegalPages();
-  const cena = path.join(DIST, 'cena', 'index.html');
-  if (fs.existsSync(cena)) {
-    let h = fs.readFileSync(cena, 'utf8');
-    if (!h.includes('/que-cenar-hoy/')) {
-      h = h.replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, (m) => m + '<p style="margin:12px 0"><a href="/que-cenar-hoy/" style="font-weight:700;color:#d93d00">Ver gu\u00eda: \u00bfQu\u00e9 cenar hoy?</a></p>');
-    }
-    fs.writeFileSync(cena, h, 'utf8');
-  }
+
   console.log('[claude-audit-fixes] fixed=', textFixed, 'noindex=', noindexed);
 }
 
