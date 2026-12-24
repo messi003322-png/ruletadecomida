@@ -25,3 +25,53 @@ footer{background:var(--ink);color:white;padding:30px 0 17px}.footer-top{display
 
 /* Penalty trajectories: the ball always follows the selected direction. */
 .inline-stage .directions button{padding-left:2px;padding-right:2px;min-width:0;white-space:nowrap}.inline-stage .actions{flex-direction:row;flex-wrap:wrap}.inline-stage .actions .stage-btn{min-width:0;flex:1 1 130px}.ball.shot-left{animation:shot-left .55s ease-out forwards}.ball.shot-center{animation:shot-center .55s ease-out forwards}.ball.shot-right{animation:shot-right .55s ease-out forwards}.keeper.dive-left{animation:keeper-left .45s ease-out forwards}.keeper.dive-center{animation:keeper-center .45s ease-out forwards}.keeper.dive-right{animation:keeper-right .45s ease-out forwards}@keyframes shot-left{to{transform:translate(-120px,-145px) scale(.7)}}@keyframes shot-center{to{transform:translate(-50%,-160px) scale(.7)}}@keyframes shot-right{to{transform:translate(65px,-145px) scale(.7)}}@keyframes keeper-left{to{transform:translate(-145%,-18px) rotate(-65deg)}}@keyframes keeper-center{to{transform:translate(-50%,-10px) rotate(0)}}@keyframes keeper-right{to{transform:translate(45%,-18px) rotate(65deg)}}
+
+
+/* CONTRASTE Y LEGIBILIDAD — mejora global */
+:root{
+  --muted:#4b5948;
+  --line:#d5ddcf;
+}
+body{color:#172219}
+.section-head p,.sub,.faq-grid>div>p,.note,
+.game-content small,.game-content p,
+.steps p,.seo-grid>div:last-child p,
+.faq details p,.counter,.transfer p,
+.transfer small,.feature-bottom,.feature-foot,
+.daily-grid>div:first-child>p,
+.daily-question p,.daily-question small,
+.label,.panel p,.intro,.player small,
+.pick small,.score,.footer-bottom{
+  color:#4b5948;
+}
+.hero .lead{color:#d5dfd1}
+.hero .proof p{color:#dce5d8}
+.hero .proof p:not(b){color:#b9c5b5}
+.hero .feature-foot{color:#c1cdbd}
+.daily-grid>div:first-child>p{color:#d0dbcc}
+.daily-card .daily-question p,
+.daily-card .daily-question small,
+.daily-card .daily-bottom{color:#465441}
+.game-content small{color:#52604f}
+.game-content p{color:#4d5949}
+.steps article> b{color:#65735f}
+.seo{background:#e5ebdf}
+.faq summary{color:#172219}
+.faq details p{color:#465342}
+.inline-stage{background:#f7faf3;border-color:#cbd6c3}
+.inline-stage .intro,.inline-stage .panel p{color:#465342}
+.inline-stage .label{color:#465342}
+.inline-stage .score{color:#394735}
+.inline-stage .pick small{color:#465342}
+.inline-stage .answer,.inline-stage .pick{color:#172219}
+.game-card{border-color:#d5ddcf}
+.game-content button{color:#fff}
+.stage-btn{color:#fff}
+.dialog-head{color:#fff}
+.footer-top p{color:#c1cdbd}
+.footer-bottom{color:#c1cdbd}
+@media(max-width:680px){
+  .game-content p{color:#3f4b3b}
+  .game-content small{color:#465342}
+  .nav nav a{color:#f0f5ed}
+}
