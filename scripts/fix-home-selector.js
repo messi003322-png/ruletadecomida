@@ -11,7 +11,7 @@ const INDEX = path.join(DIST, 'index.html');
 /** Solo estos aparecen en la interfaz */
 const PUBLIC_MOMENTS = [
   ['desayuno', 'Desayuno'],
-  ['almuerzo', 'Almuerzo'],
+  ['almuerzo', 'Comida'],
   ['merienda', 'Merienda'],
   ['cena', 'Cena']
 ];
