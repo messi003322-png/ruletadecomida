@@ -17,11 +17,25 @@ const PUBLIC_MOMENTS = [
 ];
 
 function pretty(slug) {
-  return String(slug)
-    .split('-')
-    .filter(Boolean)
-    .map((x) => (x[0] ? x[0].toUpperCase() + x.slice(1) : x))
-    .join(' ');
+  const key = String(slug).toLowerCase();
+  const labels = {
+    'alza': 'Altza',
+    'las-arte': 'Lasarte',
+    'malaga': 'Málaga',
+    'cordoba': 'Córdoba',
+    'cadiz': 'Cádiz',
+    'gijon': 'Gijón',
+    'logrono': 'Logroño',
+    'coruna': 'A Coruña',
+    'mostoles': 'Móstoles',
+    'avila': 'Ávila',
+    'leon': 'León',
+    'vitoria': 'Vitoria-Gasteiz',
+    'pozo-alcon': 'Pozo Alcón'
+  };
+  if (labels[key]) return labels[key];
+  return key.split('-').filter(Boolean)
+    .map((x) => x[0] ? x[0].toUpperCase() + x.slice(1) : x).join(' ');
 }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) =>
@@ -77,6 +91,14 @@ const CSS = `<style id="rf-separated-guide-selector">
 .rf-guide-option:hover{border-color:#f97316}
 .rf-guide-option.is-active{background:#fff0e5;border-color:#f97316;color:#c2410c}
 .rf-guide-city-search{width:100%;box-sizing:border-box;border:1px solid #e7ddd5;border-radius:14px;padding:12px 14px;margin:0 0 12px;font:inherit}
+@media(max-width:767px){
+  #rfSeparatedGuidePicker .rf-guide-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;max-height:300px!important;overflow-y:auto!important;overscroll-behavior:contain}
+  #rfSeparatedGuidePicker .rf-guide-option{width:100%;min-width:0;min-height:42px;white-space:normal;overflow-wrap:anywhere;text-align:center;padding:9px 8px}
+  #rfSeparatedGuidePicker .rf-guide-step{margin:12px 0;padding:16px;border-radius:16px}
+}
+@media(max-width:360px){
+  #rfSeparatedGuidePicker .rf-guide-options{grid-template-columns:1fr!important}
+}
 .rf-guide-result{display:none;margin-top:16px;text-align:center}
 .rf-guide-result.is-visible{display:block}
 .rf-guide-result a{display:inline-block;background:#ef6c18;color:#fff;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none}
@@ -220,6 +242,7 @@ function run() {
   }
 
   let html = fs.readFileSync(INDEX, 'utf8');
+  html = html.replace(/20 comidas\\s*·\\s*79 ciudades/i, `${totalFoods} comidas · ${cities.length} ciudades`);
   html = html.replace(/<style id="rf-separated-guide-selector">[\s\S]*?<\/style>/i, '');
   html = html.replace(/<script id="rf-separated-guide-selector-js">[\s\S]*?<\/script>/i, '');
   html = html.replace(/<section class="rf-guide-picker"[\s\S]*?<\/section>/i, '');
