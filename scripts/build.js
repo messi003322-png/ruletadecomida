@@ -72,7 +72,7 @@ fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF
   const html=fs.readFileSync(file,'utf8');
   if(!html.includes('<title>'+esc(p.title)+'</title>')) throw new Error('[SEO] Title no renderizado: '+p.route);
   if(!html.includes('rel="canonical" href="'+domain+p.route+'"')) throw new Error('[SEO] Canonical incorrecta: '+p.route);
-  if((html.match(/<h1(?:\\s|>)/g)||[]).length!==1) throw new Error('[SEO] Debe haber un único H1: '+p.route);
+  if((html.split('<h1').length-1)!==1) throw new Error('[SEO] Debe haber un único H1: '+p.route);
   if(html.includes('{{')) throw new Error('[SEO] Queda una variable sin sustituir: '+p.route);
   for(const match of html.matchAll(/href="([^"]+)"/g)){
    const rawHref=match[1];
