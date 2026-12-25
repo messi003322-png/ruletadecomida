@@ -74,11 +74,14 @@ fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF
   if(!html.includes('rel="canonical" href="'+domain+p.route+'"')) throw new Error('[SEO] Canonical incorrecta: '+p.route);
   if((html.match(/<h1(?:\\s|>)/g)||[]).length!==1) throw new Error('[SEO] Debe haber un único H1: '+p.route);
   if(html.includes('{{')) throw new Error('[SEO] Queda una variable sin sustituir: '+p.route);
-  for(const match of html.matchAll(/href="(\\/[^"#?]*)(?:[?#][^"]*)?"/g)){
-   const href=match[1];
+  for(const match of html.matchAll(/href="([^"]+)"/g)){
+   const rawHref=match[1];
+   if(!rawHref.startsWith('/')||rawHref.startsWith('//')) continue;
+   const href=rawHref.split(/[?#]/)[0];
    if(href==='/') continue;
-   const target=path.join(out,href.replace(/^\\/+|\\/+$/g,''),'index.html');
-   const asset=path.join(out,href.replace(/^\\/+/,'')); 
+   const relative=href.slice(1).split('/').filter(Boolean).join(path.sep);
+   const target=path.join(out,relative,'index.html');
+   const asset=path.join(out,relative);
    if(!fs.existsSync(target)&&!fs.existsSync(asset)) throw new Error('[SEO] Enlace interno roto en '+p.route+': '+href);
   }
  }
