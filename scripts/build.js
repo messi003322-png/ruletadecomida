@@ -81,9 +81,11 @@ fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF
   if(!html.includes('<meta name="twitter:title" content="'+esc(p.title)+'">')) throw new Error('[SEO] Twitter title ausente: '+p.route);
   if((html.split('<h1').length-1)!==1) throw new Error('[SEO] Debe haber un único H1: '+p.route);
   if(html.includes('{{')) throw new Error('[SEO] Queda una variable sin sustituir: '+p.route);
-  const schemaMatch=html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
-  if(!schemaMatch) throw new Error('[SEO] Datos estructurados ausentes: '+p.route);
-  try { JSON.parse(schemaMatch[1]); } catch { throw new Error('[SEO] JSON-LD inválido: '+p.route); }
+  const schemaStart=html.indexOf('<script type="application/ld+json">');
+  const schemaEnd=html.indexOf('</script>',schemaStart);
+  const schemaText=html.slice(schemaStart+'<script type="application/ld+json">'.length,schemaEnd);
+  try { JSON.parse(schemaText); } catch { throw new Error('[SEO] JSON-LD inválido: '+p.route); }
+  if(schemaStart<0||schemaEnd<0) throw new Error('[SEO] Datos estructurados ausentes: '+p.route);
   for(const match of html.matchAll(/href="([^"]+)"/g)){
    const rawHref=match[1];
    if(!rawHref.startsWith('/')||rawHref.startsWith('//')) continue;
@@ -96,9 +98,9 @@ fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF
   }
  }
 
-fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\\nAllow: /\\nSitemap: '+domain+'/sitemap.xml\\n');
+fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+domain+'/sitemap.xml\n');
 const sitemap=fs.readFileSync(path.join(out,'sitemap.xml'),'utf8');
-const sitemapUrls=[...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(m=>m[1]);
+const sitemapUrls=sitemap.split('<loc>').slice(1).map(part=>part.split('</loc>')[0]);
 if(sitemapUrls.length!==allPages.length) throw new Error('[SEO] El sitemap no contiene todas las páginas generadas.');
 if(new Set(sitemapUrls).size!==sitemapUrls.length) throw new Error('[SEO] El sitemap contiene URLs duplicadas.');
 for(const p of allPages) if(!sitemapUrls.includes(domain+p.route)) throw new Error('[SEO] Falta en sitemap: '+p.route);
