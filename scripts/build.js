@@ -75,8 +75,15 @@ fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF
   const html=fs.readFileSync(file,'utf8');
   if(!html.includes('<title>'+esc(p.title)+'</title>')) throw new Error('[SEO] Title no renderizado: '+p.route);
   if(!html.includes('rel="canonical" href="'+domain+p.route+'"')) throw new Error('[SEO] Canonical incorrecta: '+p.route);
+  if(!html.includes('<meta name="description" content="'+esc(p.description)+'">')) throw new Error('[SEO] Meta description incorrecta: '+p.route);
+  if(!html.includes('<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">')) throw new Error('[SEO] Directivas robots ausentes: '+p.route);
+  if(!html.includes('<meta property="og:url" content="'+domain+p.route+'">')) throw new Error('[SEO] Open Graph URL incorrecta: '+p.route);
+  if(!html.includes('<meta name="twitter:title" content="'+esc(p.title)+'">')) throw new Error('[SEO] Twitter title ausente: '+p.route);
   if((html.split('<h1').length-1)!==1) throw new Error('[SEO] Debe haber un único H1: '+p.route);
   if(html.includes('{{')) throw new Error('[SEO] Queda una variable sin sustituir: '+p.route);
+  const schemaMatch=html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+  if(!schemaMatch) throw new Error('[SEO] Datos estructurados ausentes: '+p.route);
+  try { JSON.parse(schemaMatch[1]); } catch { throw new Error('[SEO] JSON-LD inválido: '+p.route); }
   for(const match of html.matchAll(/href="([^"]+)"/g)){
    const rawHref=match[1];
    if(!rawHref.startsWith('/')||rawHref.startsWith('//')) continue;
@@ -89,5 +96,12 @@ fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF
   }
  }
 
-fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+domain+'/sitemap.xml\n');
-console.log('Fútbol Arena build OK: '+allPages.length+' páginas estáticas, sitemap y robots.txt.');
+fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\\nAllow: /\\nSitemap: '+domain+'/sitemap.xml\\n');
+const sitemap=fs.readFileSync(path.join(out,'sitemap.xml'),'utf8');
+const sitemapUrls=[...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(m=>m[1]);
+if(sitemapUrls.length!==allPages.length) throw new Error('[SEO] El sitemap no contiene todas las páginas generadas.');
+if(new Set(sitemapUrls).size!==sitemapUrls.length) throw new Error('[SEO] El sitemap contiene URLs duplicadas.');
+for(const p of allPages) if(!sitemapUrls.includes(domain+p.route)) throw new Error('[SEO] Falta en sitemap: '+p.route);
+const robots=fs.readFileSync(path.join(out,'robots.txt'),'utf8');
+if(!robots.includes('Allow: /')||!robots.includes('Sitemap: '+domain+'/sitemap.xml')) throw new Error('[SEO] robots.txt no permite rastreo o no declara sitemap.');
+console.log('Fútbol Arena build OK: '+allPages.length+' páginas estáticas, metadatos, JSON-LD, sitemap, robots.txt y enlaces internos verificados.');
