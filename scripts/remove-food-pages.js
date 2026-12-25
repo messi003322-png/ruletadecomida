@@ -11,7 +11,7 @@ function removeHtmlPages(dir) {
     if (entry.isDirectory()) {
       removeHtmlPages(full);
       if (fs.readdirSync(full).length === 0) fs.rmdirSync(full);
-    } else if (/\\.html?$/i.test(entry.name)) {
+    } else if (/\.html?$/i.test(entry.name)) {
       fs.rmSync(full, { force: true });
     }
   }
@@ -21,7 +21,7 @@ function removeSitemaps(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) removeSitemaps(full);
-    else if (/^sitemap.*\\.xml$/i.test(entry.name)) fs.rmSync(full, { force: true });
+    else if (/^sitemap.*\.xml$/i.test(entry.name)) fs.rmSync(full, { force: true });
   }
 }
 
@@ -30,7 +30,7 @@ function run() {
   removeHtmlPages(DIST);
   removeSitemaps(DIST);
 
-  const notFound = `<!doctype html>
+  const notFound = \`<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -46,16 +46,16 @@ function run() {
 </head>
 <body><main><h1>Esta página ya no está disponible</h1><p>El contenido que buscabas se ha retirado.</p></main></body>
 </html>
-`;
+\`;
   fs.writeFileSync(path.join(DIST, '404.html'), notFound, 'utf8');
-  fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\\nAllow: /\\n', 'utf8');
+  fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nAllow: /\n', 'utf8');
 
   const remainingHtml = [];
   (function check(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) check(full);
-      else if (/\\.html?$/i.test(entry.name)) remainingHtml.push(path.relative(DIST, full));
+      else if (/\.html?$/i.test(entry.name)) remainingHtml.push(path.relative(DIST, full));
     }
   })(DIST);
   if (remainingHtml.length !== 1 || remainingHtml[0] !== '404.html') {
