@@ -29,7 +29,7 @@ for(const file of files){
 
 // Quita enlaces internos a rutas que no forman parte del sitio publicado.
 let brokenInternalLinksRemoved=0;
-const anchorPattern=/<a\\b([^>]*?)href=(["'])(.*?)\\2([^>]*)>([\\s\\S]*?)<\\/a>/gi;
+const anchorPattern=/<a\b([^>]*?)href=(["'])(.*?)\2([^>]*)>([\s\S]*?)<\/a>/gi;
 for (const file of files) {
   const route=routeFor(file);
   if (!kept.has(route)) continue;
