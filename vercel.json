@@ -22,26 +22,6 @@
       "source": "/que-cenar-hoy/",
       "destination": "/cena/",
       "permanent": true
-    },
-    {
-      "source": "/guia/:food/:city",
-      "destination": "/:city/:food/",
-      "permanent": true
-    },
-    {
-      "source": "/guia/:food/:city/",
-      "destination": "/:city/:food/",
-      "permanent": true
-    },
-    {
-      "source": "/comer/:city/:moment/:food/:intent",
-      "destination": "/:city/:moment/:food/",
-      "permanent": true
-    },
-    {
-      "source": "/comer/:city/:moment/:food/:intent/",
-      "destination": "/:city/:moment/:food/",
-      "permanent": true
     }
   ],
   "headers": [
