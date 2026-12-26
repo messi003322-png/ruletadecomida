@@ -26,6 +26,31 @@ for(const file of files){
   if(ALLOWED.has(route)) kept.add(route);
   else { fs.unlinkSync(file); removed++; }
 }
+
+// Retira de las páginas conservadas cualquier enlace interno cuyo destino
+// no esté realmente publicado. Así no se muestran enlaces que acabarían en 404.
+let brokenInternalLinksRemoved=0;
+for (const file of files) {
+  const route=routeFor(file);
+  if (!kept.has(route)) continue;
+  let html=fs.readFileSync(file,'utf8');
+  html=html.replace(/<a\\b([^>]*?)href=(["'])(.*?)\\2([^>]*)>([\\s\\S]*?)<\\/a>/gi,(full,before,quote,href,after,inner)=>{
+    try {
+      if (!href || /^(#|mailto:|tel:|javascript:|data:)/i.test(href)) return full;
+      const target=new URL(href,new URL(route,SITE));
+      if (!['ruletadecomida.es','www.ruletadecomida.es'].includes(target.hostname)) return full;
+      const pathname=decodeURIComponent(target.pathname);
+      if (/\\.[a-z0-9]{2,6}$/i.test(pathname)) return full;
+      const targetRoute=pathname==='/'?'/':pathname.replace(/\\/?$/,'/');
+      if (kept.has(targetRoute)) return full;
+      brokenInternalLinksRemoved++;
+      return inner;
+    } catch { return full; }
+  });
+  fs.writeFileSync(file,html,'utf8');
+}
+console.log('[GSC curation] Enlaces internos a rutas no publicadas retirados: '+brokenInternalLinksRemoved);
+
 const missing=[...ALLOWED].filter(r=>!kept.has(r));
 const urls=[...kept].sort().map(r=>'<url><loc>'+SITE+(r==='/'?'/':r)+'</loc></url>');
 fs.writeFileSync(path.join(OUT,'sitemap.xml'),[
