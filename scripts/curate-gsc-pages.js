@@ -34,19 +34,7 @@ for (const file of files) {
   const route=routeFor(file);
   if (!kept.has(route)) continue;
   let html=fs.readFileSync(file,'utf8');
-  html=html.replace(/<a\\b([^>]*?)href=(["'])(.*?)\\2([^>]*)>([\\s\\S]*?)<\\/a>/gi,(full,before,quote,href,after,inner)=>{
-    try {
-      if (!href || /^(#|mailto:|tel:|javascript:|data:)/i.test(href)) return full;
-      const target=new URL(href,new URL(route,SITE));
-      if (!['ruletadecomida.es','www.ruletadecomida.es'].includes(target.hostname)) return full;
-      const pathname=decodeURIComponent(target.pathname);
-      if (/\\.[a-z0-9]{2,6}$/i.test(pathname)) return full;
-      const targetRoute=pathname==='/'?'/':pathname.replace(/\\/?$/,'/');
-      if (kept.has(targetRoute)) return full;
-      brokenInternalLinksRemoved++;
-      return inner;
-    } catch { return full; }
-  });
+  html=html.replace(new RegExp('<a\\\\b([^>]*?)href=(["'])(.*?)\\\\2([^>]*)>([\\\\s\\\\S]*?)<\\\\/a>','gi'),(full,before,quote,href,after,inner)=>{\n    try {\n      if (!href || /^(#|mailto:|tel:|javascript:|data:)/i.test(href)) return full;\n      const target=new URL(href,new URL(route,SITE));\n      if (!['ruletadecomida.es','www.ruletadecomida.es'].includes(target.hostname)) return full;\n      const pathname=decodeURIComponent(target.pathname);\n      if (/\\\\.[a-z0-9]{2,6}$/i.test(pathname)) return full;\n      const targetRoute=pathname==='/'?'/':pathname.replace(/\\\\/?$/,'/');\n      if (kept.has(targetRoute)) return full;\n      brokenInternalLinksRemoved++;\n      return inner;\n    } catch { return full; }\n  });
   fs.writeFileSync(file,html,'utf8');
 }
 console.log('[GSC curation] Enlaces internos a rutas no publicadas retirados: '+brokenInternalLinksRemoved);
