@@ -40,8 +40,8 @@ for (const file of files) {
       const target=new URL(href,new URL(route,SITE));
       if (!['ruletadecomida.es','www.ruletadecomida.es'].includes(target.hostname)) return full;
       const pathname=decodeURIComponent(target.pathname);
-      if (/\\.[a-z0-9]{2,6}$/i.test(pathname)) return full;
-      const targetRoute=pathname==='/'?'/':pathname.replace(/\\/?$/,'/');
+      if (/\.[a-z0-9]{2,6}$/i.test(pathname)) return full;
+      const targetRoute=pathname==='/'?'/':pathname.replace(/\/?$/,'/');
       if (kept.has(targetRoute)) return full;
       brokenInternalLinksRemoved++;
       return inner;
