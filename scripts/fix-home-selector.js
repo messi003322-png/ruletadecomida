@@ -46,38 +46,32 @@ function esc(s) {
 function discoverFromDist() {
   const skip = new Set(['assets', 'css', 'js', 'images']);
   const cities = [];
-  const foodsByMoment = {
-    desayuno: new Set(),
-    almuerzo: new Set(),
-    merienda: new Set(),
-    cena: new Set()
-  };
-
-  if (!fs.existsSync(DIST)) return { cities: [], foodsByMoment: {} };
-
+  const foodsByMoment = { desayuno:new Set(), almuerzo:new Set(), merienda:new Set(), cena:new Set() };
+  const routes = {};
+  if (!fs.existsSync(DIST)) return { cities: [], foodsByMoment: {}, routes: {} };
   for (const e of fs.readdirSync(DIST, { withFileTypes: true })) {
     if (!e.isDirectory() || e.name.startsWith('.') || skip.has(e.name)) continue;
     const cityDir = path.join(DIST, e.name);
     let hasAny = false;
-
     for (const [m] of PUBLIC_MOMENTS) {
       const mDir = path.join(cityDir, m);
       if (!fs.existsSync(mDir)) continue;
       for (const f of fs.readdirSync(mDir, { withFileTypes: true })) {
-        if (!f.isDirectory()) continue;
-        if (fs.existsSync(path.join(mDir, f.name, 'index.html'))) {
-          foodsByMoment[m].add(f.name);
-          hasAny = true;
-        }
+        if (!f.isDirectory() || !fs.existsSync(path.join(mDir, f.name, 'index.html'))) continue;
+        foodsByMoment[m].add(f.name);
+        const key = m + '|' + f.name;
+        if (!routes[key]) routes[key] = [];
+        routes[key].push(e.name);
+        hasAny = true;
       }
     }
     if (hasAny) cities.push([e.name, pretty(e.name)]);
   }
-
   cities.sort((a, b) => a[1].localeCompare(b[1], 'es'));
   const out = {};
   for (const [m] of PUBLIC_MOMENTS) out[m] = [...foodsByMoment[m]].sort();
-  return { cities, foodsByMoment: out };
+  Object.keys(routes).forEach(k => routes[k].sort());
+  return { cities, foodsByMoment: out, routes };
 }
 
 const CSS = `<style id="rf-separated-guide-selector">
@@ -156,7 +150,7 @@ function buildUI(cities, foodsByMoment) {
 </section>`;
 }
 
-function buildScript() {
+function buildScript(routes) {
   return `<script id="rf-separated-guide-selector-js">
 (function(){
   function init(){
@@ -169,6 +163,7 @@ function buildScript() {
     }
     if (old && picker.parentNode !== old.parentNode) old.replaceWith(picker);
 
+    var routes = ${JSON.stringify(routes)};
     var moment=null, food=null, city=null;
     var foodStep=picker.querySelector('[data-guide-step="food"]');
     var cityStep=picker.querySelector('[data-guide-step="city"]');
@@ -184,8 +179,17 @@ function buildScript() {
         btn.classList.remove('is-active');
       });
     }
+    function showCitiesFor(m,f){
+      var available = routes[m+'|'+f] || [];
+      picker.querySelectorAll('[data-guide-city]').forEach(function(btn){
+        btn.hidden = available.indexOf(btn.getAttribute('data-guide-city')) === -1;
+        btn.classList.remove('is-active');
+      });
+      cityStep.hidden = available.length === 0;
+      return available;
+    }
     function update(){
-      if(moment&&food&&city){
+      if(moment&&food&&city&&(routes[moment+'|'+food]||[]).indexOf(city)!==-1){
         link.href='/'+city+'/'+moment+'/'+food+'/';
         result.classList.add('is-visible');
         if(hint){
@@ -210,10 +214,11 @@ function buildScript() {
         food=b.getAttribute('data-guide-food'); city=null;
         picker.querySelectorAll('[data-guide-food]').forEach(function(x){x.classList.toggle('is-active',x===b)});
         picker.querySelectorAll('[data-guide-city]').forEach(function(x){x.classList.remove('is-active')});
-        cityStep.hidden=false; update(); return;
+        var available=showCitiesFor(moment,food); city=null; cityStep.hidden=available.length===0; update(); return;
       }
       if(b.hasAttribute('data-guide-city')){
         city=b.getAttribute('data-guide-city');
+        if((routes[moment+'|'+food]||[]).indexOf(city)===-1)return;
         picker.querySelectorAll('[data-guide-city]').forEach(function(x){x.classList.toggle('is-active',x===b)});
         update();
       }
@@ -234,7 +239,7 @@ function buildScript() {
 
 function run() {
   if (!fs.existsSync(INDEX)) return false;
-  const { cities, foodsByMoment } = discoverFromDist();
+  const { cities, foodsByMoment, routes } = discoverFromDist();
   const totalFoods = new Set(Object.values(foodsByMoment).flat()).size;
   if (!cities.length || totalFoods === 0) {
     console.warn('[fix-home-selector] dist sin guías públicas');
@@ -247,7 +252,7 @@ function run() {
   html = html.replace(/<script id="rf-separated-guide-selector-js">[\s\S]*?<\/script>/i, '');
   html = html.replace(/<section class="rf-guide-picker"[\s\S]*?<\/section>/i, '');
 
-  const injection = CSS + buildUI(cities, foodsByMoment) + buildScript();
+  const injection = CSS + buildUI(cities, foodsByMoment) + buildScript(routes);
   html = /<\/body>/i.test(html)
     ? html.replace(/<\/body>/i, injection + '</body>')
     : html + injection;
