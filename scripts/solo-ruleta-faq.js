@@ -102,7 +102,8 @@ function cleanHome(html) {
   }
 
   const inside = keep.filter(x => !x.external).sort((a,b)=>a.start-b.start);
-  const mainContent = inside.map(x=>x.html).join('\n');
+  let mainContent = inside.map(x=>x.html).join('\n');
+  if (!/<h1\\b/i.test(mainContent)) mainContent = '<h1>¿Qué comer hoy? Gira la ruleta de comida</h1>\\n' + mainContent;
   html = html.slice(0, main.openEnd) + '\n' + mainContent + '\n' + html.slice(main.endStart);
 
   // Quita cabecera, navegación y pie de página; la ruleta y las FAQ quedan como contenido principal.
