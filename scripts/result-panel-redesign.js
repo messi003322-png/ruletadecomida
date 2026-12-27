@@ -1,18 +1,12 @@
 'use strict';
-/**
- * Panel de resultado limpio DEBAJO de la ruleta (no al lado).
- * Elimina el markup antiguo y evita IDs duplicados.
- */
 const fs = require('fs');
 const path = require('path');
 const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
 
 const CSS = [
   '<style id="rf-result-panel-css">',
-  '/* Ocultar cualquier resto del panel antiguo fuera de nuestra card */',
   '#result:not(.rf-result-card){display:none!important}',
   '#ruleta > #result{display:none!important}',
-  /* Nuestra card: debajo, centrada, ancho completo del contenido */',
   '#rf-result-slot{width:100%!important;display:flex!important;justify-content:center!important;padding:0 16px 8px!important;order:99!important}',
   '#result.rf-result-card{display:none;margin:1.25rem auto 0!important;width:100%!important;max-width:400px!important}',
   '#result.rf-result-card:not(.hidden){display:block!important}',
@@ -32,11 +26,8 @@ const CSS = [
   '#result.rf-result-card #btnGlovo{background:#fff!important;color:#1c1917!important;border:1.5px solid #e7e5e4!important}',
   '#result.rf-result-card #btnWa{background:#fff!important;color:#1c1917!important;border:1.5px solid #e7e5e4!important}',
   '#result.rf-result-card .rf-result-hint{margin:14px 0 0!important;font-size:.78rem!important;color:#a8a29e!important}',
-  /* En movil/desktop: forzar flujo vertical, nada al lado de la ruleta */',
   '#ruleta{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important}',
-  '@media(min-width:1024px){',
-  '  .grid:has(#ruleta){display:flex!important;flex-direction:column!important;align-items:center!important}',
-  '}',
+  '@media(min-width:1024px){.grid:has(#ruleta){display:flex!important;flex-direction:column!important;align-items:center!important}}',
   '</style>'
 ].join('\n');
 
@@ -58,10 +49,7 @@ const NEW_PANEL = [
   '<a id="btnWa" href="#" target="_blank" rel="noopener">Compartir idea</a>',
   '</div>',
   '<p class="rf-result-hint">Si no te convence, vuelve a girar. La decision es tuya.</p>',
-  '</div>',
-  '</div>',
-  '</div>',
-  '</div>'
+  '</div></div></div></div>'
 ].join('');
 
 const SCRIPT = [
@@ -69,39 +57,11 @@ const SCRIPT = [
   '(function(){',
   'var EMOJIS={desayuno:"🥐",comida:"🍲",almuerzo:"🍲",merienda:"🍪",cena:"🌙"};',
   'function emojiFor(m){m=String(m||"").toLowerCase();for(var k in EMOJIS){if(m.indexOf(k)!==-1)return EMOJIS[k];}return "🍽️";}',
-  'function syncEmoji(){',
-  '  var b=document.getElementById("resultBadge");',
-  '  var e=document.querySelector("#result.rf-result-card .rf-result-emoji");',
-  '  if(b&&e) e.textContent=emojiFor(b.textContent);',
-  '}',
-  'function placeSlot(){',
-  '  var slot=document.getElementById("rf-result-slot");',
-  '  var ruleta=document.getElementById("ruleta");',
-  '  if(!slot) return;',
-  '  // Sacar el panel fuera de #ruleta y ponerlo justo despues',
-  '  if(ruleta && ruleta.contains(slot)){',
-  '    ruleta.parentNode.insertBefore(slot, ruleta.nextSibling);',
-  '  } else if(ruleta && slot.previousElementSibling!==ruleta){',
-  '    ruleta.parentNode.insertBefore(slot, ruleta.nextSibling);',
-  '  }',
-  '}',
-  'function killDuplicates(){',
-  '  // Eliminar paneles #result que no sean el nuestro',
-  '  document.querySelectorAll("#result").forEach(function(node){',
-  '    if(!node.classList.contains("rf-result-card")) node.remove();',
-  '  });',
-  '  // Si hay varios rf-result-card, dejar solo el primero',
-  '  var cards=document.querySelectorAll("#result.rf-result-card");',
-  '  for(var i=1;i<cards.length;i++) cards[i].remove();',
-  '}',
-  'function boot(){killDuplicates();placeSlot();syncEmoji();',
-  '  var b=document.getElementById("resultBadge");',
-  '  if(b&&window.MutationObserver){new MutationObserver(syncEmoji).observe(b,{childList:true,characterData:true,subtree:true});}',
-  '  var again=document.getElementById("spinAgain");',
-  '  var spin=document.getElementById("spinBtn");',
-  '  if(again&&spin){again.addEventListener("click",function(){spin.click();});}',
-  '}',
-  'if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();',
+  'function syncEmoji(){var b=document.getElementById("resultBadge");var e=document.querySelector("#result.rf-result-card .rf-result-emoji");if(b&&e)e.textContent=emojiFor(b.textContent);}',
+  'function placeSlot(){var slot=document.getElementById("rf-result-slot");var ruleta=document.getElementById("ruleta");if(!slot||!ruleta)return;if(ruleta.contains(slot)||slot.previousElementSibling!==ruleta){ruleta.parentNode.insertBefore(slot,ruleta.nextSibling);}}',
+  'function killDuplicates(){document.querySelectorAll("#result").forEach(function(node){if(!node.classList.contains("rf-result-card"))node.remove();});var cards=document.querySelectorAll("#result.rf-result-card");for(var i=1;i<cards.length;i++)cards[i].remove();}',
+  'function boot(){killDuplicates();placeSlot();syncEmoji();var b=document.getElementById("resultBadge");if(b&&window.MutationObserver){new MutationObserver(syncEmoji).observe(b,{childList:true,characterData:true,subtree:true});}var again=document.getElementById("spinAgain");var spin=document.getElementById("spinBtn");if(again&&spin){again.addEventListener("click",function(){spin.click();});}}',
+  'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();',
   'window.addEventListener("load",function(){killDuplicates();placeSlot();});',
   '})();',
   '</script>'
@@ -118,45 +78,30 @@ function run() {
   html = html.replace(/<script id="rf-result-panel-script">[\s\S]*?<\/script>\s*/gi, '');
   html = html.replace(/<div id="rf-result-slot"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*/gi, '');
 
-  // Quitar TODOS los bloques #result existentes (antiguos y nuevos)
-  // Estrategia: iterar eliminando por id=result de forma greedy con balance aproximado
   let guard = 0;
-  while (html.includes('id="result"') && guard < 8) {
+  while (/id=["']result["']/.test(html) && guard < 10) {
     guard++;
     const before = html;
     html = html.replace(/<div[^>]*\bid=["']result["'][^>]*>[\s\S]*?<\/div>\s*/i, '');
-    // If still nested leftovers with resultBadge outside our card, strip common old pattern
     if (html === before) {
-      html = html.replace(/<div[^>]*\bid=["']result["'][\s\S]{0,5000}?id=["']spinAgain["'][\s\S]{0,1200}?<\/div>/i, '');
+      html = html.replace(/<div[^>]*\bid=["']result["'][\s\S]{0,6000}?id=["']spinAgain["'][\s\S]{0,1500}?<\/div>/i, '');
     }
     if (html === before) break;
   }
 
-  // Insertar nuestro panel justo despues de #ruleta si existe, si no antes de FAQ/footer
-  if (/id=["']ruleta["']/i.test(html)) {
-    // Cerrar despues del bloque ruleta es dificil; insertar antes de FAQ o al final de main
-    if (/id=["']rf-home-faq["']/i.test(html)) {
-      html = html.replace(/(<section[^>]*id=["']rf-home-faq["'])/i, NEW_PANEL + '\n$1');
-    } else if (/<\/main>/i.test(html)) {
-      html = html.replace(/<\/main>/i, NEW_PANEL + '\n</main>');
-    } else {
-      html = html.replace(/<\/body>/i, NEW_PANEL + '\n</body>');
-    }
+  if (/id=["']rf-home-faq["']/i.test(html)) {
+    html = html.replace(/(<section[^>]*id=["']rf-home-faq["'])/i, NEW_PANEL + '\n$1');
   } else if (/<\/main>/i.test(html)) {
     html = html.replace(/<\/main>/i, NEW_PANEL + '\n</main>');
   } else {
     html = html.replace(/<\/body>/i, NEW_PANEL + '\n</body>');
   }
 
-  if (/<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, CSS + '\n</head>');
-  }
-  if (/<\/body>/i.test(html)) {
-    html = html.replace(/<\/body>/i, SCRIPT + '\n</body>');
-  }
+  if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, CSS + '\n</head>');
+  if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, SCRIPT + '\n</body>');
 
   fs.writeFileSync(INDEX, html, 'utf8');
-  console.log('[result-panel] Panel unico debajo de la ruleta (sin panel antiguo ni layout lateral).');
+  console.log('[result-panel] Panel unico debajo de la ruleta OK');
 }
 
 if (require.main === module) run();
