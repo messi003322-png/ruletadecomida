@@ -20,10 +20,9 @@ const CSS = [
   '#result.rf-result-card #resultActions{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important}',
   '#result.rf-result-card #resultActions a,#result.rf-result-card #spinAgain{display:flex!important;align-items:center!important;justify-content:center!important;min-height:46px!important;padding:12px 16px!important;border-radius:999px!important;font-size:.92rem!important;font-weight:800!important;text-decoration:none!important;cursor:pointer!important;border:0!important;width:100%!important}',
   '#result.rf-result-card #spinAgain{background:linear-gradient(135deg,#ff4d12,#ff7a2e)!important;color:#fff!important;box-shadow:0 10px 24px rgba(255,77,18,.28)!important}',
-  '#result.rf-result-card #btnMaps{background:#1c1917!important;color:#fff!important}',
-  '#result.rf-result-card #btnGlovo{background:#fff!important;color:#1c1917!important;border:1.5px solid #e7e5e4!important}',
   '#result.rf-result-card #btnWa{background:#fff!important;color:#1c1917!important;border:1.5px solid #e7e5e4!important}',
   '#result.rf-result-card .rf-result-hint{margin:14px 0 0!important;font-size:.78rem!important;color:#a8a29e!important}',
+  '#btnMaps,#btnGlovo{display:none!important}',
   '#ruleta{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important}',
   '#rf-seo-content,#rf-home-faq{order:50!important;margin-top:2.5rem!important}',
   '</style>'
@@ -42,8 +41,6 @@ const NEW_PANEL = [
   '<div id="resultTags"></div>',
   '<div id="resultActions">',
   '<button type="button" id="spinAgain">Girar otra vez</button>',
-  '<a id="btnMaps" href="#" target="_blank" rel="noopener">Ver cerca de ti</a>',
-  '<a id="btnGlovo" href="#" target="_blank" rel="noopener">Pedir a domicilio</a>',
   '<a id="btnWa" href="#" target="_blank" rel="noopener">Compartir idea</a>',
   '</div>',
   '<p class="rf-result-hint">Si no te convence, vuelve a girar. La decision es tuya.</p>',
@@ -61,22 +58,19 @@ const SCRIPT = [
   '  document.querySelectorAll("a,button").forEach(function(n){',
   '    if(insideCard(n))return;',
   '    var t=(n.textContent||"").replace(/\s+/g," ").trim();',
-  '    if(/Ver restaurantes|Pedir a domicilio en Glovo|Compartir resultado|^Otra vez$|^Compartir$/.test(t))n.remove();',
+  '    if(/Ver restaurantes|Pedir a domicilio|Glovo|cerca de ti|^Otra vez$|^Compartir$/.test(t))n.remove();',
   '  });',
+  '  var maps=document.getElementById("btnMaps"); if(maps) maps.remove();',
+  '  var glovo=document.getElementById("btnGlovo"); if(glovo) glovo.remove();',
   '}',
   'function placeSlot(){',
   '  var slot=document.getElementById("rf-result-slot");',
   '  if(!slot)return;',
   '  var spin=document.getElementById("spinBtn");',
   '  var ruleta=document.getElementById("ruleta");',
-  '  if(spin&&ruleta&&ruleta.contains(spin)){',
-  '    ruleta.appendChild(slot);',
-  '  } else if(spin&&spin.parentNode){',
-  '    if(spin.nextSibling) spin.parentNode.insertBefore(slot,spin.nextSibling);',
-  '    else spin.parentNode.appendChild(slot);',
-  '  } else if(ruleta&&ruleta.parentNode){',
-  '    ruleta.parentNode.insertBefore(slot,ruleta.nextSibling);',
-  '  }',
+  '  if(spin&&ruleta&&ruleta.contains(spin)){ ruleta.appendChild(slot); }',
+  '  else if(spin&&spin.parentNode){ if(spin.nextSibling) spin.parentNode.insertBefore(slot,spin.nextSibling); else spin.parentNode.appendChild(slot); }',
+  '  else if(ruleta&&ruleta.parentNode){ ruleta.parentNode.insertBefore(slot,ruleta.nextSibling); }',
   '  var main=document.querySelector("main")||document.body;',
   '  var faq=document.getElementById("rf-home-faq");',
   '  var seo=document.getElementById("rf-seo-content");',
@@ -134,10 +128,6 @@ function stripOldResult(html) {
   html = html.replace(/<button[^>]*\bid=["']spinAgain["'][^>]*>[\s\S]*?<\/button>/gi, '');
   html = html.replace(/<button[^>]*\bid=["']shareBtn["'][^>]*>[\s\S]*?<\/button>/gi, '');
   html = html.replace(/<div[^>]*\bid=["']resultActions["'][^>]*>[\s\S]*?<\/div>/gi, '');
-  html = html.replace(/<span[^>]*\bid=["']resultBadge["'][^>]*>[\s\S]*?<\/span>/gi, '');
-  html = html.replace(/<p[^>]*\bid=["']resultName["'][^>]*>[\s\S]*?<\/p>/gi, '');
-  html = html.replace(/<p[^>]*\bid=["']resultDesc["'][^>]*>[\s\S]*?<\/p>/gi, '');
-  html = html.replace(/<div[^>]*\bid=["']resultTags["'][^>]*>[\s\S]*?<\/div>/gi, '');
   html = html.replace(/Ver restaurantes abiertos ahora/gi, '');
   html = html.replace(/Pedir a domicilio en Glovo/gi, '');
   html = html.replace(/Compartir resultado/gi, '');
@@ -166,7 +156,7 @@ function run() {
   if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, SCRIPT + '\n</body>');
 
   fs.writeFileSync(INDEX, html, 'utf8');
-  console.log('[result-panel] Panel arriba tras Girar; FAQ abajo');
+  console.log('[result-panel] Sin Glovo ni restaurantes; solo girar + compartir');
 }
 
 if (require.main === module) run();
