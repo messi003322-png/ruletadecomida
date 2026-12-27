@@ -5,10 +5,8 @@ const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
 
 const CSS = [
   '<style id="rf-result-panel-css">',
-  '#result:not(.rf-result-card){display:none!important}',
-  '#ruleta > #result{display:none!important}',
-  '#rf-result-slot{width:100%!important;display:flex!important;justify-content:center!important;padding:0 16px 8px!important;order:99!important}',
-  '#result.rf-result-card{display:none;margin:1.25rem auto 0!important;width:100%!important;max-width:400px!important}',
+  '#rf-result-slot{width:100%!important;display:flex!important;justify-content:center!important;padding:12px 16px 8px!important}',
+  '#result.rf-result-card{display:none;margin:0 auto!important;width:100%!important;max-width:400px!important}',
   '#result.rf-result-card:not(.hidden){display:block!important}',
   '#result.rf-result-card .rf-result-inner{border-radius:28px!important;border:1px solid rgba(255,120,40,.18)!important;background:linear-gradient(180deg,#fff 0%,#fff8f2 100%)!important;box-shadow:0 18px 48px rgba(232,93,4,.12)!important;overflow:hidden!important}',
   '#result.rf-result-card .rf-result-top{height:6px!important;background:linear-gradient(90deg,#ff4d12,#ff9a3c,#ffb347)!important}',
@@ -27,7 +25,6 @@ const CSS = [
   '#result.rf-result-card #btnWa{background:#fff!important;color:#1c1917!important;border:1.5px solid #e7e5e4!important}',
   '#result.rf-result-card .rf-result-hint{margin:14px 0 0!important;font-size:.78rem!important;color:#a8a29e!important}',
   '#ruleta{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important}',
-  '@media(min-width:1024px){.grid:has(#ruleta){display:flex!important;flex-direction:column!important;align-items:center!important}}',
   '</style>'
 ].join('\n');
 
@@ -55,17 +52,86 @@ const NEW_PANEL = [
 const SCRIPT = [
   '<script id="rf-result-panel-script">',
   '(function(){',
+  'var IDS=["resultBadge","resultName","resultDesc","resultTags","resultActions","btnMaps","btnGlovo","btnWa","spinAgain","shareBtn"];',
+  'function insideCard(el){return !!(el&&el.closest&&el.closest("#result.rf-result-card"));}',
+  'function purgeOld(){',
+  '  document.querySelectorAll("#result").forEach(function(n){if(!n.classList.contains("rf-result-card"))n.remove();});',
+  '  IDS.forEach(function(id){',
+  '    document.querySelectorAll("#"+id).forEach(function(n){if(!insideCard(n))n.remove();});',
+  '  });',
+  '  // Quitar textos del panel viejo sueltos',
+  '  document.querySelectorAll("a,button").forEach(function(n){',
+  '    if(insideCard(n))return;',
+  '    var t=(n.textContent||"").replace(/\s+/g," ").trim();',
+  '    if(/Ver restaurantes|Pedir a domicilio en Glovo|Compartir resultado|^Otra vez$|^Compartir$/.test(t))n.remove();',
+  '  });',
+  '}',
+  'function placeSlot(){',
+  '  var slot=document.getElementById("rf-result-slot");',
+  '  var ruleta=document.getElementById("ruleta");',
+  '  if(!slot||!ruleta||!ruleta.parentNode)return;',
+  '  if(ruleta.contains(slot)||slot.previousElementSibling!==ruleta){',
+  '    ruleta.parentNode.insertBefore(slot,ruleta.nextSibling);',
+  '  }',
+  '}',
   'var EMOJIS={desayuno:"🥐",comida:"🍲",almuerzo:"🍲",merienda:"🍪",cena:"🌙"};',
-  'function emojiFor(m){m=String(m||"").toLowerCase();for(var k in EMOJIS){if(m.indexOf(k)!==-1)return EMOJIS[k];}return "🍽️";}',
-  'function syncEmoji(){var b=document.getElementById("resultBadge");var e=document.querySelector("#result.rf-result-card .rf-result-emoji");if(b&&e)e.textContent=emojiFor(b.textContent);}',
-  'function placeSlot(){var slot=document.getElementById("rf-result-slot");var ruleta=document.getElementById("ruleta");if(!slot||!ruleta)return;if(ruleta.contains(slot)||slot.previousElementSibling!==ruleta){ruleta.parentNode.insertBefore(slot,ruleta.nextSibling);}}',
-  'function killDuplicates(){document.querySelectorAll("#result").forEach(function(node){if(!node.classList.contains("rf-result-card"))node.remove();});var cards=document.querySelectorAll("#result.rf-result-card");for(var i=1;i<cards.length;i++)cards[i].remove();}',
-  'function boot(){killDuplicates();placeSlot();syncEmoji();var b=document.getElementById("resultBadge");if(b&&window.MutationObserver){new MutationObserver(syncEmoji).observe(b,{childList:true,characterData:true,subtree:true});}var again=document.getElementById("spinAgain");var spin=document.getElementById("spinBtn");if(again&&spin){again.addEventListener("click",function(){spin.click();});}}',
+  'function syncEmoji(){',
+  '  var b=document.getElementById("resultBadge");',
+  '  var e=document.querySelector("#result.rf-result-card .rf-result-emoji");',
+  '  if(!b||!e)return;',
+  '  var m=String(b.textContent||"").toLowerCase();',
+  '  var emoji="🍽️";',
+  '  for(var k in EMOJIS){if(m.indexOf(k)!==-1){emoji=EMOJIS[k];break;}}',
+  '  e.textContent=emoji;',
+  '}',
+  'function boot(){',
+  '  purgeOld();placeSlot();syncEmoji();',
+  '  var b=document.getElementById("resultBadge");',
+  '  if(b&&window.MutationObserver)new MutationObserver(syncEmoji).observe(b,{childList:true,characterData:true,subtree:true});',
+  '  var again=document.getElementById("spinAgain");',
+  '  var spin=document.getElementById("spinBtn");',
+  '  if(again&&spin)again.addEventListener("click",function(){spin.click();});',
+  '  // Por si el JS de la ruleta vuelve a insertar restos',
+  '  setInterval(purgeOld,800);',
+  '}',
   'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();',
-  'window.addEventListener("load",function(){killDuplicates();placeSlot();});',
+  'window.addEventListener("load",function(){purgeOld();placeSlot();});',
   '})();',
   '</script>'
 ].join('');
+
+function stripOldResult(html) {
+  // Quitar nuestro panel previo
+  html = html.replace(/<div id="rf-result-slot"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*/gi, '');
+  html = html.replace(/<style id="rf-result-panel-css">[\s\S]*?<\/style>\s*/gi, '');
+  html = html.replace(/<script id="rf-result-panel-script">[\s\S]*?<\/script>\s*/gi, '');
+
+  // Quitar bloque #result completo (varios intentos de profundidad)
+  for (let i = 0; i < 6; i++) {
+    const before = html;
+    html = html.replace(/<div[^>]*\bid=["']result["'][^>]*>[\s\S]*?<\/div>/i, '');
+    if (html === before) break;
+  }
+
+  // Quitar botones/acciones viejas por texto o id, fuera de nuestro panel
+  html = html.replace(/<a[^>]*\bid=["']btnMaps["'][^>]*>[\s\S]*?<\/a>/gi, '');
+  html = html.replace(/<a[^>]*\bid=["']btnGlovo["'][^>]*>[\s\S]*?<\/a>/gi, '');
+  html = html.replace(/<a[^>]*\bid=["']btnWa["'][^>]*>[\s\S]*?<\/a>/gi, '');
+  html = html.replace(/<button[^>]*\bid=["']spinAgain["'][^>]*>[\s\S]*?<\/button>/gi, '');
+  html = html.replace(/<button[^>]*\bid=["']shareBtn["'][^>]*>[\s\S]*?<\/button>/gi, '');
+  html = html.replace(/<div[^>]*\bid=["']resultActions["'][^>]*>[\s\S]*?<\/div>/gi, '');
+  html = html.replace(/<span[^>]*\bid=["']resultBadge["'][^>]*>[\s\S]*?<\/span>/gi, '');
+  html = html.replace(/<p[^>]*\bid=["']resultName["'][^>]*>[\s\S]*?<\/p>/gi, '');
+  html = html.replace(/<p[^>]*\bid=["']resultDesc["'][^>]*>[\s\S]*?<\/p>/gi, '');
+  html = html.replace(/<div[^>]*\bid=["']resultTags["'][^>]*>[\s\S]*?<\/div>/gi, '');
+
+  // Textos literales del panel viejo
+  html = html.replace(/Ver restaurantes abiertos ahora/gi, '');
+  html = html.replace(/Pedir a domicilio en Glovo/gi, '');
+  html = html.replace(/Compartir resultado/gi, '');
+
+  return html;
+}
 
 function run() {
   if (!fs.existsSync(INDEX)) {
@@ -73,21 +139,7 @@ function run() {
     return;
   }
   let html = fs.readFileSync(INDEX, 'utf8');
-
-  html = html.replace(/<style id="rf-result-panel-css">[\s\S]*?<\/style>\s*/gi, '');
-  html = html.replace(/<script id="rf-result-panel-script">[\s\S]*?<\/script>\s*/gi, '');
-  html = html.replace(/<div id="rf-result-slot"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*/gi, '');
-
-  let guard = 0;
-  while (/id=["']result["']/.test(html) && guard < 10) {
-    guard++;
-    const before = html;
-    html = html.replace(/<div[^>]*\bid=["']result["'][^>]*>[\s\S]*?<\/div>\s*/i, '');
-    if (html === before) {
-      html = html.replace(/<div[^>]*\bid=["']result["'][\s\S]{0,6000}?id=["']spinAgain["'][\s\S]{0,1500}?<\/div>/i, '');
-    }
-    if (html === before) break;
-  }
+  html = stripOldResult(html);
 
   if (/id=["']rf-home-faq["']/i.test(html)) {
     html = html.replace(/(<section[^>]*id=["']rf-home-faq["'])/i, NEW_PANEL + '\n$1');
@@ -101,7 +153,7 @@ function run() {
   if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, SCRIPT + '\n</body>');
 
   fs.writeFileSync(INDEX, html, 'utf8');
-  console.log('[result-panel] Panel unico debajo de la ruleta OK');
+  console.log('[result-panel] Panel antiguo eliminado; solo panel nuevo debajo');
 }
 
 if (require.main === module) run();
