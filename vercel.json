@@ -12,16 +12,6 @@
       ],
       "destination": "https://www.ruletadecomida.es/:path*",
       "permanent": true
-    },
-    {
-      "source": "/que-cenar-hoy",
-      "destination": "/cena/",
-      "permanent": true
-    },
-    {
-      "source": "/que-cenar-hoy/",
-      "destination": "/cena/",
-      "permanent": true
     }
   ],
   "headers": [
