@@ -76,49 +76,91 @@ function isFaqBlock(block) {
     /Preguntas frecuentes sobre qué comer hoy/i.test(block);
 }
 
-function cleanHome(html) {
-  const main = findMain(html);
-  const children = directChildren(html, main.openEnd, main.endStart);
-  const wheel = children.filter(x => isWheelBlock(x.html));
-  const faq = children.filter(x => isFaqBlock(x.html));
-  if (!wheel.length) throw new Error('[solo-ruleta] No se pudo identificar el bloque funcional de la ruleta; se cancela para no publicar una portada rota.');
-  let keep = [...wheel];
-  for (const block of faq) if (!keep.some(x => x.start === block.start)) keep.push(block);
-
-  // Si el FAQ quedó fuera de <main>, recupera su sección completa.
-  if (!faq.length) {
-    const faqMatch = /<(section|div)\b[^>]*(?:id\s*=\s*["']rf-home-faq["']|class\s*=\s*["'][^"']*rf-home-faq)[^>]*>/i.exec(html);
-    if (faqMatch) {
-      const item = elementAt(html, faqMatch.index);
-      if (item) keep.push({ start: faqMatch.index, end: item.end, html: item.html, tag: item.tag, external: true });
+function smallestBlock(html, start, end, predicate) {
+  const re = /<!--[\s\S]*?-->|<![^>]*>|<\/?([a-z][\w:-]*)\b[^>]*>/gi;
+  const stack = [];
+  let best = null, match;
+  re.lastIndex = start;
+  while ((match = re.exec(html)) && match.index < end) {
+    if (!match[1]) continue;
+    const token = match[0];
+    const tag = match[1].toLowerCase();
+    if (token.startsWith('</')) {
+      let at = stack.length - 1;
+      while (at >= 0 && stack[at].tag !== tag) at--;
+      if (at < 0) continue;
+      const node = stack[at];
+      stack.length = at;
+      if ((tag === 'div' || tag === 'section') && node) {
+        const block = html.slice(node.start, re.lastIndex);
+        if (predicate(block) && (!best || block.length < best.html.length)) {
+          best = { start: node.start, end: re.lastIndex, html: block, tag };
+        }
+      }
+    } else {
+      if (tag === 'script' || tag === 'style') {
+        const close = html.toLowerCase().indexOf('</' + tag, re.lastIndex);
+        if (close >= 0) {
+          const closeEnd = html.indexOf('>', close);
+          re.lastIndex = closeEnd >= 0 ? closeEnd + 1 : html.length;
+        }
+        continue;
+      }
+      if (!VOID.has(tag) && !/\/\s*>$/.test(token)) stack.push({ tag, start: match.index });
     }
   }
-  if (!keep.some(isFaqBlock)) {
-    const faqMatch = /<section\b[^>]*>[\s\S]*?Preguntas frecuentes[\s\S]*?<\/section>/i.exec(html);
-    if (faqMatch) keep.push({ start: faqMatch.index, end: faqMatch.index + faqMatch[0].length, html: faqMatch[0], tag: 'section', external: true });
+  return best;
+}
+
+function cleanHome(html) {
+  const main = findMain(html);
+  const wheelBlock = smallestBlock(html, main.openEnd, main.endStart,
+    block => /id\s*=\s*["']wheel["']/i.test(block) && /id\s*=\s*["']spinBtn["']/i.test(block))
+    || smallestBlock(html, main.openEnd, main.endStart,
+      block => /id\s*=\s*["']wheel["']/i.test(block) && /Girar ruleta/i.test(block));
+  if (!wheelBlock) throw new Error('[solo-ruleta] No se encontró el contenedor completo de la ruleta; se cancela para no publicar una portada rota.');
+
+  let faqBlock = smallestBlock(html, main.openEnd, main.endStart,
+    block => /rf-faq-item|rf-home-faq-item|Preguntas frecuentes/i.test(block));
+  if (!faqBlock) {
+    const body = /<body\b[^>]*>/i.exec(html);
+    const bodyEnd = html.search(/<\/body\s*>/i);
+    if (body && bodyEnd > body.index) {
+      faqBlock = smallestBlock(html, body.index + body[0].length, bodyEnd,
+        block => /rf-faq-item|rf-home-faq-item|Preguntas frecuentes/i.test(block));
+    }
   }
-  if (!keep.some(x => isFaqBlock(x.html))) {
-    throw new Error('[solo-ruleta] No se encontró el bloque de preguntas frecuentes; se cancela para no perderlo.');
+  if (!faqBlock) throw new Error('[solo-ruleta] No se encontró el bloque de preguntas frecuentes; se cancela para no perderlo.');
+
+  let blocks = [wheelBlock];
+  if (faqBlock.start !== wheelBlock.start || faqBlock.end !== wheelBlock.end) blocks.push(faqBlock);
+  blocks.sort((a,b)=>a.start-b.start);
+  let content = blocks.map(x=>x.html).join('\n');
+  if (!/<h1\b/i.test(content)) content = '<h1>¿Qué comer hoy? Gira la ruleta de comida</h1>\n' + content;
+  content = content.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/i,
+    '<h1>¿Qué comer hoy? Gira la ruleta de comida</h1>');
+
+  const mainMarkup = html.slice(main.start, main.openEnd) + '\n' + content + '\n' + html.slice(main.endStart, main.end);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i,
+    '<title>Ruleta de comida: ¿qué comer hoy? Decide qué cenar y comer</title>');
+  html = html.replace(/<meta\s+name=["']description["'][^>]*>/i,
+    '<meta name="description" content="¿No sabes qué comer hoy o qué cenar? Gira gratis la ruleta de comida y descubre ideas para desayunar, comer, merendar o cenar en segundos. Sin registro.">');
+  if (!/name=["']robots["']/i.test(html)) html = html.replace(/<\/head>/i,
+    '<meta name="robots" content="index,follow,max-image-preview:large">\n</head>');
+  html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i,
+    '<link rel="canonical" href="' + SITE + '/">');
+
+  // Reconstruye el body con solo la ruleta, las FAQ y los scripts/estilos necesarios.
+  const bodyOpen = /<body\b[^>]*>/i.exec(html);
+  const bodyClose = /<\/body\s*>/i.exec(html);
+  if (!bodyOpen || !bodyClose || bodyClose.index < bodyOpen.index) {
+    throw new Error('[solo-ruleta] No se pudo reconstruir el body.');
   }
-
-  const inside = keep.filter(x => !x.external).sort((a,b)=>a.start-b.start);
-  let mainContent = inside.map(x=>x.html).join('\n');
-  if (!/<h1\b/i.test(mainContent)) mainContent = '<h1>¿Qué comer hoy? Gira la ruleta de comida</h1>\n' + mainContent;
-  html = html.slice(0, main.openEnd) + '\n' + mainContent + '\n' + html.slice(main.endStart);
-
-  // Quita cabecera, navegación y pie de página; la ruleta y las FAQ quedan como contenido principal.
-  html = html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/gi, '');
-  html = html.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi, '');
-  html = html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, '');
-  html = html.replace(/<section\b[^>]*(?:id|class)\s*=\s*["'][^"']*(?:directorio|guias|rf-mejora-dir|rf-decision-helper|rfBudgetTimePeople)[^"']*["'][^>]*>[\s\S]*?<\/section>/gi, '');
-  html = html.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, s => /FAQPage|WebSite/i.test(s) ? s : '');
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>Ruleta de comida: ¿qué comer hoy? Decide qué cenar y comer</title>');
-  html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, '<meta name="description" content="¿No sabes qué comer hoy o qué cenar? Gira gratis la ruleta de comida y descubre ideas para desayunar, comer, merendar o cenar en segundos. Sin registro.">');
-  if (!/name=["']robots["']/i.test(html)) html = html.replace(/<\/head>/i, '<meta name="robots" content="index,follow,max-image-preview:large">\n</head>');
-  html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + SITE + '/">');
-
-  // Mantén un único H1 y elimina etiquetas y bloques auxiliares que no sean ruleta/FAQ.
-  html = html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/i, '<h1>¿Qué comer hoy? Gira la ruleta de comida</h1>');
+  const bodyInner = html.slice(bodyOpen.index + bodyOpen[0].length, bodyClose.index);
+  const assets = bodyInner.match(/<(?:script|style)\b[\s\S]*?<\/(?:script|style)\s*>/gi) || [];
+  const cleanMain = mainMarkup.replace(/<(?:script|style)\b[\s\S]*?<\/(?:script|style)\s*>/gi, '');
+  const newBody = cleanMain + '\n' + assets.join('\n') + '\n';
+  html = html.slice(0, bodyOpen.index + bodyOpen[0].length) + newBody + html.slice(bodyClose.index);
   return html;
 }
 
