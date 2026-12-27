@@ -5,7 +5,7 @@ const INDEX = path.join(__dirname, '..', 'dist', 'index.html');
 
 const CSS = [
   '<style id="rf-result-panel-css">',
-  '#rf-result-slot{width:100%!important;display:flex!important;justify-content:center!important;padding:12px 16px 8px!important}',
+  '#rf-result-slot{width:100%!important;display:flex!important;justify-content:center!important;padding:8px 16px 4px!important;order:5!important}',
   '#result.rf-result-card{display:none;margin:0 auto!important;width:100%!important;max-width:400px!important}',
   '#result.rf-result-card:not(.hidden){display:block!important}',
   '#result.rf-result-card .rf-result-inner{border-radius:28px!important;border:1px solid rgba(255,120,40,.18)!important;background:linear-gradient(180deg,#fff 0%,#fff8f2 100%)!important;box-shadow:0 18px 48px rgba(232,93,4,.12)!important;overflow:hidden!important}',
@@ -25,6 +25,8 @@ const CSS = [
   '#result.rf-result-card #btnWa{background:#fff!important;color:#1c1917!important;border:1.5px solid #e7e5e4!important}',
   '#result.rf-result-card .rf-result-hint{margin:14px 0 0!important;font-size:.78rem!important;color:#a8a29e!important}',
   '#ruleta{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important}',
+  /* FAQ y SEO mas abajo */',
+  '#rf-seo-content,#rf-home-faq{order:50!important;margin-top:2.5rem!important}',
   '</style>'
 ].join('\n');
 
@@ -59,7 +61,6 @@ const SCRIPT = [
   '  IDS.forEach(function(id){',
   '    document.querySelectorAll("#"+id).forEach(function(n){if(!insideCard(n))n.remove();});',
   '  });',
-  '  // Quitar textos del panel viejo sueltos',
   '  document.querySelectorAll("a,button").forEach(function(n){',
   '    if(insideCard(n))return;',
   '    var t=(n.textContent||"").replace(/\s+/g," ").trim();',
@@ -68,11 +69,37 @@ const SCRIPT = [
   '}',
   'function placeSlot(){',
   '  var slot=document.getElementById("rf-result-slot");',
+  '  if(!slot)return;',
+  '  // Colocar JUSTO debajo del boton Girar (mas arriba, antes del FAQ)',
+  '  var spin=document.getElementById("spinBtn");',
   '  var ruleta=document.getElementById("ruleta");',
-  '  if(!slot||!ruleta||!ruleta.parentNode)return;',
-  '  if(ruleta.contains(slot)||slot.previousElementSibling!==ruleta){',
-  '    ruleta.parentNode.insertBefore(slot,ruleta.nextSibling);',
+  '  if(spin&&spin.parentNode){',
+  '    // insertar despues del boton o de su contenedor inmediato',
+  '    var anchor=spin.parentNode;',
+  '    // si el boton esta dentro de un bloque estrecho, subir al contenedor de ruleta',
+  '    if(ruleta&&ruleta.contains(spin)){',
+  '      // poner el slot como ultimo hijo de ruleta (debajo de girar/filtros) pero dentro de ruleta',
+  '      if(slot.parentNode!==ruleta||ruleta.lastElementChild!==slot){',
+  '        ruleta.appendChild(slot);',
+  '      }',
+  '    } else if(anchor){',
+  '      if(spin.nextSibling) anchor.insertBefore(slot, spin.nextSibling);',
+  '      else anchor.appendChild(slot);',
+  '    }',
+  '  } else if(ruleta&&ruleta.parentNode){',
+  '    ruleta.parentNode.insertBefore(slot, ruleta.nextSibling);',
   '  }',
+  '  // FAQ y SEO siempre al final del main',
+  '  var main=document.querySelector("main")||document.body;',
+  '  var faq=document.getElementById("rf-home-faq");',
+  '  var seo=document.getElementById("rf-seo-content");',
+  '  if(seo) main.appendChild(seo);',
+  '  if(faq) main.appendChild(faq);',
+  '}',
+  'function scrollToResult(){',
+  '  var result=document.getElementById("result");',
+  '  if(!result||result.classList.contains("hidden"))return;',
+  '  setTimeout(function(){result.scrollIntoView({behavior:"smooth",block:"center");},100);',
   '}',
   'var EMOJIS={desayuno:"🥐",comida:"🍲",almuerzo:"🍲",merienda:"🍪",cena:"🌙"};',
   'function syncEmoji(){',
@@ -87,12 +114,19 @@ const SCRIPT = [
   'function boot(){',
   '  purgeOld();placeSlot();syncEmoji();',
   '  var b=document.getElementById("resultBadge");',
-  '  if(b&&window.MutationObserver)new MutationObserver(syncEmoji).observe(b,{childList:true,characterData:true,subtree:true});',
+  '  if(b&&window.MutationObserver){',
+  '    new MutationObserver(function(){syncEmoji();scrollToResult();}).observe(b,{childList:true,characterData:true,subtree:true});',
+  '  }',
+  '  var result=document.getElementById("result");',
+  '  if(result&&window.MutationObserver){',
+  '    new MutationObserver(function(){',
+  '      if(result&&!result.classList.contains("hidden")) scrollToResult();',
+  '    }).observe(result,{attributes:true,attributeFilter:["class","style"]});',
+  '  }',
   '  var again=document.getElementById("spinAgain");',
   '  var spin=document.getElementById("spinBtn");',
   '  if(again&&spin)again.addEventListener("click",function(){spin.click();});',
-  '  // Por si el JS de la ruleta vuelve a insertar restos',
-  '  setInterval(purgeOld,800);',
+  '  setInterval(purgeOld,1000);',
   '}',
   'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();',
   'window.addEventListener("load",function(){purgeOld();placeSlot();});',
@@ -101,19 +135,14 @@ const SCRIPT = [
 ].join('');
 
 function stripOldResult(html) {
-  // Quitar nuestro panel previo
   html = html.replace(/<div id="rf-result-slot"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*/gi, '');
   html = html.replace(/<style id="rf-result-panel-css">[\s\S]*?<\/style>\s*/gi, '');
   html = html.replace(/<script id="rf-result-panel-script">[\s\S]*?<\/script>\s*/gi, '');
-
-  // Quitar bloque #result completo (varios intentos de profundidad)
   for (let i = 0; i < 6; i++) {
     const before = html;
     html = html.replace(/<div[^>]*\bid=["']result["'][^>]*>[\s\S]*?<\/div>/i, '');
     if (html === before) break;
   }
-
-  // Quitar botones/acciones viejas por texto o id, fuera de nuestro panel
   html = html.replace(/<a[^>]*\bid=["']btnMaps["'][^>]*>[\s\S]*?<\/a>/gi, '');
   html = html.replace(/<a[^>]*\bid=["']btnGlovo["'][^>]*>[\s\S]*?<\/a>/gi, '');
   html = html.replace(/<a[^>]*\bid=["']btnWa["'][^>]*>[\s\S]*?<\/a>/gi, '');
@@ -124,12 +153,9 @@ function stripOldResult(html) {
   html = html.replace(/<p[^>]*\bid=["']resultName["'][^>]*>[\s\S]*?<\/p>/gi, '');
   html = html.replace(/<p[^>]*\bid=["']resultDesc["'][^>]*>[\s\S]*?<\/p>/gi, '');
   html = html.replace(/<div[^>]*\bid=["']resultTags["'][^>]*>[\s\S]*?<\/div>/gi, '');
-
-  // Textos literales del panel viejo
   html = html.replace(/Ver restaurantes abiertos ahora/gi, '');
   html = html.replace(/Pedir a domicilio en Glovo/gi, '');
   html = html.replace(/Compartir resultado/gi, '');
-
   return html;
 }
 
@@ -141,10 +167,20 @@ function run() {
   let html = fs.readFileSync(INDEX, 'utf8');
   html = stripOldResult(html);
 
-  if (/id=["']rf-home-faq["']/i.test(html)) {
+  // Insertar el panel DENTRO de #ruleta si existe (mas arriba); si no, antes del FAQ
+  if (/id=["']ruleta["']/i.test(html)) {
+    // al final del bloque ruleta es dificil; insertar justo antes de SEO/FAQ
+    if (/id=["']rf-seo-content["']/i.test(html)) {
+      html = html.replace(/(<(?:article|section)[^>]*id=["']rf-seo-content["'])/i, NEW_PANEL + '\n$1');
+    } else if (/id=["']rf-home-faq["']/i.test(html)) {
+      html = html.replace(/(<section[^>]*id=["']rf-home-faq["'])/i, NEW_PANEL + '\n$1');
+    } else if (/<\/main>/i.test(html)) {
+      html = html.replace(/<\/main>/i, NEW_PANEL + '\n</main>');
+    } else {
+      html = html.replace(/<\/body>/i, NEW_PANEL + '\n</body>');
+    }
+  } else if (/id=["']rf-home-faq["']/i.test(html)) {
     html = html.replace(/(<section[^>]*id=["']rf-home-faq["'])/i, NEW_PANEL + '\n$1');
-  } else if (/<\/main>/i.test(html)) {
-    html = html.replace(/<\/main>/i, NEW_PANEL + '\n</main>');
   } else {
     html = html.replace(/<\/body>/i, NEW_PANEL + '\n</body>');
   }
@@ -153,7 +189,7 @@ function run() {
   if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, SCRIPT + '\n</body>');
 
   fs.writeFileSync(INDEX, html, 'utf8');
-  console.log('[result-panel] Panel antiguo eliminado; solo panel nuevo debajo');
+  console.log('[result-panel] Panel arriba (tras Girar); FAQ abajo');
 }
 
 if (require.main === module) run();
