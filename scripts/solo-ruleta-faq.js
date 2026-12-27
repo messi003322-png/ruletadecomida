@@ -131,6 +131,7 @@ function cleanHome(html) {
     }
   }
   if (!faqBlock) throw new Error('[solo-ruleta] No se encontró el bloque de preguntas frecuentes; se cancela para no perderlo.');
+  console.log('[solo-ruleta] Bloques seleccionados: ruleta=' + wheelBlock.tag + ' ' + wheelBlock.html.length + ' caracteres; FAQ=' + faqBlock.tag + ' ' + faqBlock.html.length + ' caracteres.');
 
   let blocks = [wheelBlock];
   if (faqBlock.start !== wheelBlock.start || faqBlock.end !== wheelBlock.end) blocks.push(faqBlock);
