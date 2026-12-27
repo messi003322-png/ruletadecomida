@@ -1,8 +1,9 @@
 'use strict';
 /**
- * Header estilo app (como la captura):
+ * Header estilo app:
  * [logo oficial] Ruleta de Comida  |  [Girar] [menu]
- * Accesos rapidos: Desayunar Almorzar Merendar Cenar
+ * En homepage: sin barra de Accesos rápidos (versión simple)
+ * En resto de páginas: con Accesos rápidos
  */
 const fs = require('fs');
 const path = require('path');
@@ -99,7 +100,7 @@ header.rf-old-header{
 }
 .rf-app-menu-btn svg{width:18px;height:18px}
 
-/* Accesos rapidos debajo del header */
+/* Accesos rapidos debajo del header (ocultos en homepage) */
 .rf-app-quick{
   display:flex!important;
   align-items:center!important;
@@ -141,6 +142,11 @@ header.rf-old-header{
   border-color:#ffc4a8!important;
   background:#fff6f1!important;
   color:#d93d00!important;
+}
+/* Homepage: sin accesos rápidos */
+body.rf-home .rf-app-quick,
+html.rf-home .rf-app-quick{
+  display:none!important;
 }
 
 /* Drawer menu */
@@ -203,50 +209,10 @@ header.sticky{
 }
 </style>`;
 
-const HTML = `
-<div class="rf-app-header" id="rfAppHeader">
-  <div class="rf-app-header-inner">
-    <a class="rf-app-brand" href="/">
-      <img src="/logo.png" alt="Ruleta de Comida" width="42" height="42" decoding="async">
-      <span class="rf-app-brand-name">Ruleta de Comida</span>
-    </a>
-    <div class="rf-app-actions">
-      <a class="rf-app-girar" href="/#ruleta" id="rfAppGirar">Girar</a>
-      <button type="button" class="rf-app-menu-btn" id="rfAppMenuBtn" aria-label="Abrir menú">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16"/>
-        </svg>
-      </button>
-    </div>
-  </div>
-  <div class="rf-app-quick" aria-label="Accesos rápidos">
-    <span class="rf-app-quick-label">Accesos rápidos:</span>
-    <a href="/desayuno/">☕ Desayunar</a>
-    <a href="/almuerzo/">🍽️ Almorzar</a>
-    <a href="/merienda/">🧁 Merendar</a>
-    <a href="/cena/">🌙 Cenar</a>
-  </div>
-</div>
-<div class="rf-app-drawer-backdrop" id="rfAppDrawerBackdrop"></div>
-<nav class="rf-app-drawer" id="rfAppDrawer" aria-label="Menú">
-  <div class="rf-app-drawer-title">Navegación</div>
-  <a href="/">Inicio</a>
-  <a href="/#ruleta">Girar ruleta</a>
-  <a href="/cena/">Qué cenar</a>
-  <div class="rf-app-drawer-title">Momentos</div>
-  <a href="/desayuno/">Desayunar</a>
-  <a href="/almuerzo/">Almorzar</a>
-  <a href="/merienda/">Merendar</a>
-  <a href="/cena/">Cenar</a>
-  <div class="rf-app-drawer-title">Ciudades</div>
-  <a href="/madrid/">Madrid</a>
-  <a href="/barcelona/">Barcelona</a>
-  <a href="/valencia/">Valencia</a>
-  <a href="/sevilla/">Sevilla</a>
-  <a href="/malaga/">Málaga</a>
-  <a href="/bilbao/">Bilbao</a>
-</nav>
-`;
+function buildHeaderHtml(isHome) {
+  const quick = isHome ? '' : `\n  <div class="rf-app-quick" aria-label="Accesos rápidos">\n    <span class="rf-app-quick-label">Accesos rápidos:</span>\n    <a href="/desayuno/">☕ Desayunar</a>\n    <a href="/almuerzo/">🍽️ Almorzar</a>\n    <a href="/merienda/">🧁 Merendar</a>\n    <a href="/cena/">🌙 Cenar</a>\n  </div>`;
+  return `\n<div class="rf-app-header" id="rfAppHeader">\n  <div class="rf-app-header-inner">\n    <a class="rf-app-brand" href="/">\n      <img src="/logo.png" alt="Ruleta de Comida" width="42" height="42" decoding="async">\n      <span class="rf-app-brand-name">Ruleta de Comida</span>\n    </a>\n    <div class="rf-app-actions">\n      <a class="rf-app-girar" href="/#ruleta" id="rfAppGirar">Girar</a>\n      <button type="button" class="rf-app-menu-btn" id="rfAppMenuBtn" aria-label="Abrir menú">\n        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">\n          <path d="M4 7h16M4 12h16M4 17h16"/>\n        </svg>\n      </button>\n    </div>\n  </div>${quick}\n</div>\n<div class="rf-app-drawer-backdrop" id="rfAppDrawerBackdrop"></div>\n<nav class="rf-app-drawer" id="rfAppDrawer" aria-label="Menú">\n  <div class="rf-app-drawer-title">Navegación</div>\n  <a href="/">Inicio</a>\n  <a href="/#ruleta">Girar ruleta</a>\n  <a href="/cena/">Qué cenar</a>\n  <div class="rf-app-drawer-title">Momentos</div>\n  <a href="/desayuno/">Desayunar</a>\n  <a href="/almuerzo/">Almorzar</a>\n  <a href="/merienda/">Merendar</a>\n  <a href="/cena/">Cenar</a>\n  <div class="rf-app-drawer-title">Ciudades</div>\n  <a href="/madrid/">Madrid</a>\n  <a href="/barcelona/">Barcelona</a>\n  <a href="/valencia/">Valencia</a>\n  <a href="/sevilla/">Sevilla</a>\n  <a href="/malaga/">Málaga</a>\n  <a href="/bilbao/">Bilbao</a>\n</nav>\n`;
+}
 
 const SCRIPT = `<script id="rf-header-app-script">
 (function(){
@@ -288,34 +254,53 @@ function walk(dir, cb) {
   }
 }
 
+function isHomepage(file) {
+  const rel = path.relative(DIST, file).replace(/\\/g, '/');
+  return rel === 'index.html' || rel === './index.html';
+}
+
 function run() {
   if (!fs.existsSync(DIST)) throw new Error('No existe dist/');
   let n = 0;
   walk(DIST, (file) => {
     let html = fs.readFileSync(file, 'utf8');
-    html = html.replace(/<style id="rf-header-app-style">[\s\S]*?<\/style>/i, '');
-    html = html.replace(/<script id="rf-header-app-script">[\s\S]*?<\/script>/i, '');
-    html = html.replace(/<div class="rf-app-header"[\s\S]*?<\/nav>\s*/i, '');
+    html = html.replace(/<style id="rf-header-app-style">[\\s\\S]*?<\\/style>/i, '');
+    html = html.replace(/<script id="rf-header-app-script">[\\s\\S]*?<\\/script>/i, '');
+    html = html.replace(/<div class="rf-app-header"[\\s\\S]*?<\\/nav>\\s*/i, '');
 
-    if (/<\/head>/i.test(html)) {
-      html = html.replace(/<\/head>/i, CSS + '\n</head>');
+    const home = isHomepage(file);
+    if (home) {
+      // Marcar body/html para CSS
+      html = html.replace(/<html([^>]*)>/i, (m, attrs) => {
+        if (/\\bclass=/.test(attrs)) return m.replace(/class=(["'])([^"']*)\\1/, (mm, q, c) => 'class=' + q + c + ' rf-home' + q);
+        return '<html' + attrs + ' class="rf-home">';
+      });
+      html = html.replace(/<body([^>]*)>/i, (m, attrs) => {
+        if (/\\bclass=/.test(attrs)) return m.replace(/class=(["'])([^"']*)\\1/, (mm, q, c) => 'class=' + q + c + ' rf-home' + q);
+        return '<body' + attrs + ' class="rf-home">';
+      });
     }
 
-    // Insertar header nuevo justo despues de body o del skip link
+    if (/<\\/head>/i.test(html)) {
+      html = html.replace(/<\\/head>/i, CSS + '\\n</head>');
+    }
+
+    const headerHtml = buildHeaderHtml(home);
+
     if (html.includes('id="rfAppHeader"')) {
       // already
     } else if (/<body[^>]*>/i.test(html)) {
-      html = html.replace(/<body[^>]*>/i, (m) => m + '\n' + HTML);
+      html = html.replace(/<body[^>]*>/i, (m) => m + '\\n' + headerHtml);
     }
 
-    if (/<\/body>/i.test(html) && !html.includes('rf-header-app-script')) {
-      html = html.replace(/<\/body>/i, SCRIPT + '\n</body>');
+    if (/<\\/body>/i.test(html) && !html.includes('rf-header-app-script')) {
+      html = html.replace(/<\\/body>/i, SCRIPT + '\\n</body>');
     }
 
     fs.writeFileSync(file, html, 'utf8');
     n++;
   });
-  console.log('[header-app-style] Header estilo app en ' + n + ' paginas (logo oficial /logo.png).');
+  console.log('[header-app-style] Header estilo app en ' + n + ' páginas (homepage simple sin accesos rápidos).');
 }
 
 if (require.main === module) run();
