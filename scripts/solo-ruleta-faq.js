@@ -129,6 +129,7 @@ function run() {
   let removed = 0;
   for (const file of walk(DIST)) {
     const rel = path.relative(DIST, file).split(path.sep).join('/');
+    if (!/\\.html$/i.test(rel)) continue;
     if (rel === 'index.html') continue;
     // Conserva páginas legales, pero fuera del sitemap y sin navegación principal.
     if (/^(aviso-legal|privacidad|politica-de-privacidad|cookies|politica-de-cookies|contacto)\/index\.html$/i.test(rel)) {
