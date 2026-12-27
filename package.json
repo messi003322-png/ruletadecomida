@@ -4,7 +4,7 @@
   "description": "Ruleta de Comida — sitio estático publicado desde el ZIP proporcionado",
   "version": "2026.08.24",
   "scripts": {
-    "build": "node static-build.js && node scripts/wheel-fix.js && node scripts/mejora-integral-2026.js && node scripts/solo-ruleta-faq.js && node scripts/header-app-style.js && node scripts/result-panel-redesign.js && node scripts/wheel-upgrade-pro.js && node scripts/panel-budget-labels.js && node scripts/max-seo.js && node scripts/performance-optimize.js",
+    "build": "node static-build.js && node scripts/wheel-fix.js && node scripts/mejora-integral-2026.js && node scripts/solo-ruleta-faq.js && node scripts/header-app-style.js && node scripts/result-panel-redesign.js && node scripts/wheel-upgrade-pro.js && node scripts/wheel-ui-premium.js && node scripts/panel-budget-labels.js && node scripts/max-seo.js && node scripts/performance-optimize.js",
     "seo:audit": "node scripts/seo-audit-report.js",
     "data:validate": "node scripts/validate-local-places.js",
     "sitemap:audit": "node scripts/sitemap-audit.js"
